@@ -1,0 +1,38 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "types": [
+      "node",
+      "vite/client"
+    ],
+    "paths": {
+      "@shared/*": [
+        "./shared/*"
+      ]
+    },
+    "resolveJsonModule": true
+  },
+  "include": [
+    "shared",
+    "data-pipeline/scripts",
+    "frontend/src",
+    "frontend/vite.config.ts",
+    "tests",
+    "vitest.config.ts",
+    "apps-in-toss.config.ts"
+  ]
+}

@@ -1,0 +1,98 @@
+[
+ {
+  "brand": "GS25",
+  "name": "코카콜라 제로 500ml",
+  "promo": "2+1",
+  "price": 2200,
+  "sourceCategory": "탄산음료"
+ },
+ {
+  "brand": "GS25",
+  "name": "몬스터 에너지 울트라 355ml",
+  "promo": "1+1",
+  "price": 2300,
+  "sourceCategory": "에너지음료",
+  "isHoneyPick": true
+ },
+ {
+  "brand": "GS25",
+  "name": "월드콘 바닐라 아이스크림",
+  "promo": "1+1",
+  "price": 2200,
+  "sourceCategory": "아이스크림",
+  "isHoneyPick": true
+ },
+ {
+  "brand": "GS25",
+  "name": "CJ 햇반 컵반 미역국밥",
+  "promo": "1+1",
+  "price": 4500,
+  "sourceCategory": "간편식",
+  "isHoneyPick": true
+ },
+ {
+  "brand": "GS25",
+  "name": "허쉬 초콜릿 쿠키앤크림",
+  "promo": "2+1",
+  "price": 1500,
+  "sourceCategory": "초콜릿"
+ },
+ {
+  "brand": "GS25",
+  "name": "스타벅스 카페라떼 270ml",
+  "promo": "2+1",
+  "price": 3300,
+  "sourceCategory": "커피"
+ },
+ {
+  "brand": "GS25",
+  "name": "오리온 꼬북칩 초코츄러스",
+  "promo": "1+1",
+  "price": 1700,
+  "sourceCategory": "스낵",
+  "isHoneyPick": true
+ },
+ {
+  "brand": "GS25",
+  "name": "하리보 골드베렌 100g",
+  "promo": "2+1",
+  "price": 2000,
+  "sourceCategory": "젤리"
+ },
+ {
+  "brand": "GS25",
+  "name": "제주 삼다수 500ml",
+  "promo": "2+1",
+  "price": 1100,
+  "sourceCategory": "생수"
+ },
+ {
+  "brand": "GS25",
+  "name": "투게더 파인트",
+  "promo": "1+1",
+  "price": 6900,
+  "sourceCategory": "아이스크림",
+  "isHoneyPick": true
+ },
+ {
+  "brand": "GS25",
+  "name": "데일리 마스크 5매",
+  "promo": "1+1",
+  "price": 3000,
+  "sourceCategory": "생활용품"
+ },
+ {
+  "brand": "GS25",
+  "name": "하이볼 레몬 캔 350ml",
+  "promo": "1+1",
+  "price": 3900,
+  "sourceCategory": "주류"
+ },
+ {
+  "brand": "GS25",
+  "name": "무알콜 칭따오 논알콜릭 330ml",
+  "promo": "2+1",
+  "price": 2200,
+  "sourceCategory": "음료"
+ }
+]

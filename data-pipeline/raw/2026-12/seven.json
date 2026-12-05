@@ -1,0 +1,82 @@
+[
+ {
+  "brand": "SEVEN",
+  "name": "몬스터 에너지 울트라 355ml",
+  "promo": "2+1",
+  "price": 2300,
+  "sourceCategory": "에너지음료"
+ },
+ {
+  "brand": "SEVEN",
+  "name": "하겐다즈 바닐라 미니컵",
+  "promo": "1+1",
+  "price": 5900,
+  "sourceCategory": "아이스크림",
+  "isHoneyPick": true
+ },
+ {
+  "brand": "SEVEN",
+  "name": "농심 신라면 블랙 컵",
+  "promo": "2+1",
+  "price": 2000,
+  "sourceCategory": "컵라면"
+ },
+ {
+  "brand": "SEVEN",
+  "name": "셀렉스 프로핏 초코 프로틴 250ml",
+  "promo": "2+1",
+  "price": 2900,
+  "sourceCategory": "프로틴음료"
+ },
+ {
+  "brand": "SEVEN",
+  "name": "포카칩 오리지널 66g",
+  "promo": "1+1",
+  "price": 1700,
+  "sourceCategory": "스낵",
+  "isHoneyPick": true
+ },
+ {
+  "brand": "SEVEN",
+  "name": "빙그레 바나나맛우유 240ml",
+  "promo": "2+1",
+  "price": 1800,
+  "sourceCategory": "우유"
+ },
+ {
+  "brand": "SEVEN",
+  "name": "토레타 500ml",
+  "promo": "2+1",
+  "price": 2000,
+  "sourceCategory": "음료"
+ },
+ {
+  "brand": "SEVEN",
+  "name": "스타벅스 카페라떼 270ml",
+  "promo": "1+1",
+  "price": 3300,
+  "sourceCategory": "커피",
+  "isHoneyPick": true
+ },
+ {
+  "brand": "SEVEN",
+  "name": "삼각김밥 전주비빔",
+  "promo": "1+1",
+  "price": 1500,
+  "sourceCategory": "삼각김밥"
+ },
+ {
+  "brand": "SEVEN",
+  "name": "메로나 멜론",
+  "promo": "1+1",
+  "price": 1200,
+  "sourceCategory": "아이스크림"
+ },
+ {
+  "brand": "SEVEN",
+  "name": "켈리 500ml",
+  "promo": "1+1",
+  "price": 2900,
+  "sourceCategory": "주류"
+ }
+]

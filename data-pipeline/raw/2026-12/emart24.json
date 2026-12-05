@@ -1,0 +1,96 @@
+[
+ {
+  "brand": "EMART24",
+  "name": "빙그레 바나나맛우유 240ml",
+  "promo": "2+1",
+  "price": 1700,
+  "sourceCategory": "우유"
+ },
+ {
+  "brand": "EMART24",
+  "name": "프링글스 오리지널 110g",
+  "promo": "1+1",
+  "price": 3800,
+  "sourceCategory": "스낵",
+  "isHoneyPick": true
+ },
+ {
+  "brand": "EMART24",
+  "name": "펩시 제로 슈거 라임 500ml",
+  "promo": "1+1",
+  "price": 2100,
+  "sourceCategory": "탄산음료",
+  "isHoneyPick": true
+ },
+ {
+  "brand": "EMART24",
+  "name": "코카콜라 제로 500ml",
+  "promo": "2+1",
+  "price": 2100,
+  "sourceCategory": "탄산음료"
+ },
+ {
+  "brand": "EMART24",
+  "name": "오리온 꼬북칩 초코츄러스",
+  "promo": "2+1",
+  "price": 1700,
+  "sourceCategory": "스낵"
+ },
+ {
+  "brand": "EMART24",
+  "name": "하리보 골드베렌 100g",
+  "promo": "1+1",
+  "price": 2000,
+  "sourceCategory": "젤리",
+  "isHoneyPick": true
+ },
+ {
+  "brand": "EMART24",
+  "name": "비타500 100ml",
+  "promo": "1+1",
+  "price": 1300,
+  "sourceCategory": "음료"
+ },
+ {
+  "brand": "EMART24",
+  "name": "제주 삼다수 500ml",
+  "promo": "1+1",
+  "price": 1100,
+  "sourceCategory": "생수"
+ },
+ {
+  "brand": "EMART24",
+  "name": "롯데 빼빼로 아몬드",
+  "promo": "2+1",
+  "price": 2000,
+  "sourceCategory": "과자"
+ },
+ {
+  "brand": "EMART24",
+  "name": "빙그레 붕어싸만코",
+  "promo": "2+1",
+  "price": 1500,
+  "sourceCategory": "아이스크림"
+ },
+ {
+  "brand": "EMART24",
+  "name": "에너자이저 AA 건전지 2입",
+  "promo": "1+1",
+  "price": 4500,
+  "sourceCategory": "생활용품"
+ },
+ {
+  "brand": "EMART24",
+  "name": "국순당 쌀막걸리 750ml",
+  "promo": "1+1",
+  "price": 2500,
+  "sourceCategory": "주류"
+ },
+ {
+  "brand": "EMART24",
+  "name": "와인 미니 187ml 레드",
+  "promo": "2+1",
+  "price": 5900,
+  "sourceCategory": "주류"
+ }
+]

@@ -1,0 +1,24 @@
+# 매월 1일·15일(한국시간 오전 9시) 행사 데이터 재생성 → 테스트(주류 0건 검증 포함) → 산출물 업로드
+name: deals-data
+on:
+  schedule:
+    - cron: '0 0 1,15 * *'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      # TODO: 실데이터 수집 스크립트가 data-pipeline/raw/<YYYY-MM>/*.json 을 채우도록 연결
+      - run: npm run data
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deals-json
+          path: data-pipeline/output/*.json
+      # - name: Upload to R2
+      #   run: npx wrangler r2 object put cvs-deals/deals-latest.json --file data-pipeline/output/deals-$(date +%Y-%m).json
+      #   env: { CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}' }
