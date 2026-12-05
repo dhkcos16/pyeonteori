@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --config frontend/vite.config.ts",
     "data": "tsx data-pipeline/scripts/build-dataset.ts",
+    "import": "tsx data-pipeline/scripts/import-csv.ts",
     "build": "npm run build:web && ait build",
     "build:web": "npm run data && tsc --noEmit && vite build --config frontend/vite.config.ts",
     "deploy": "ait deploy",

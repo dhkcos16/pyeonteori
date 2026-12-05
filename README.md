@@ -15,10 +15,20 @@ npm run build:web  # .ait 없이 dist/ 만
 npm run deploy     # 콘솔 업로드 (API 키 필요, 사용자 PC에서)
 ```
 
+## 실데이터 넣기 (CSV)
+
+편의점 4사는 공개 API가 없어요. 자동 수집은 각사 약관 확인 뒤에 붙이고, 지금은 표로 정리한 행사 목록을 넣어요.
+
+1. `data-pipeline/input/_template/deals.csv` 를 복사해 `data-pipeline/input/2027-01/cu.csv` 처럼 둠 (엑셀·구글 시트에서 'CSV UTF-8'로 저장)
+2. 열: `편의점, 상품명, 행사(1+1|2+1), 정상가, 카테고리(선택), 꿀템(선택: Y)` — 머리글 순서·영문(brand,name,promo,price) 무관
+3. `npm run import -- 2027-01` → `raw/2027-01/*.json` (잘못된 행은 줄 번호와 함께 알려 주고 건너뜀)
+4. `npm run data -- 2027-01` → 주류 제외·정규화·최저가 비교 → 배포 JSON
+5. `npm test` 로 주류 0건 확인 후 `npm run build`
+
 ## 출시 전 체크
 
 1. 콘솔에 앱 이름 `pyeonteori`로 등록 (다르면 `apps-in-toss.config.ts`의 `appName`을 맞추기)
-2. 실데이터로 `data-pipeline/raw/<YYYY-MM>/*.json` 채우고 `npm run data` (주류 0건 검증이 테스트·빌드에 걸려 있음)
+2. 실데이터를 위 'CSV' 방법으로 넣고 `npm run data` (주류 0건 검증이 테스트·빌드에 걸려 있음)
 3. 자연 유입 500명 전에는 `.env.production`의 `VITE_ENABLE_IN_APP_ADS=false` 그대로. 이후 배너·리워드 광고 그룹 ID를 넣고 `true`
 4. `npm run build` → `npm run deploy` 또는 콘솔에 `pyeonteori.ait` 업로드
 5. 콘솔 QR(`intoss-private://pyeonteori`)로 토스 앱에서 확인: 뒤로가기(장바구니 → 목록 → 종료), 영수증 공유, 새로고침 후 장바구니 유지
