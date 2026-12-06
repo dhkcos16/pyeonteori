@@ -8,9 +8,12 @@ import { useCartTotals } from './lib/useCartTotals';
 import { CartSheet } from './pages/CartSheet';
 import { HomeTab } from './pages/HomeTab';
 import { HoneyTopTab } from './pages/HoneyTopTab';
+import { NearbyTab } from './pages/NearbyTab';
+import { nearbyEnabled } from './lib/nearby';
+import type { BrandCode } from '@shared/types/deal';
 import { useCartStore } from './stores/useCartStore';
 
-type Tab = 'home' | 'honey';
+type Tab = 'home' | 'honey' | 'nearby';
 
 export default function App() {
   const state = useDeals();
@@ -39,6 +42,13 @@ export default function App() {
 function Main({ index }: { index: DealIndex }) {
   const [tab, setTab] = useState<Tab>('home');
   const [cartOpen, setCartOpen] = useState(false);
+  const [home, setHome] = useState<{ brand: BrandCode | 'ALL'; key: number }>({ brand: 'ALL', key: 0 });
+  const browseBrand = useCallback((brand: BrandCode) => {
+    setHome((h) => ({ brand, key: h.key + 1 }));
+    setTab('home');
+    window.scrollTo(0, 0);
+  }, []);
+  const tabs: [Tab, string][] = [['home', '행사 찾기'], ['honey', '꿀템 · 비교'], ...(nearbyEnabled() ? [['nearby', '내 주변'] as [Tab, string]] : [])];
   const { totals } = useCartTotals(index);
   const month = Number(index.dataset.month.slice(5));
 
@@ -89,7 +99,7 @@ function Main({ index }: { index: DealIndex }) {
         </div>
         {!cartOpen && (
           <nav className="flex px-4" role="tablist">
-            {([['home', '행사 찾기'], ['honey', '꿀템 · 비교 TOP']] as const).map(([k, label]) => (
+            {tabs.map(([k, label]) => (
               <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
                 className={`flex-1 border-b-2 py-3 text-sm ${tab === k ? 'border-grey-900 font-bold' : 'border-transparent font-medium text-grey-500'}`}>
                 {label}
@@ -103,9 +113,11 @@ function Main({ index }: { index: DealIndex }) {
         {cartOpen ? (
           <CartSheet index={index} onBrowse={closeCart} />
         ) : tab === 'home' ? (
-          <HomeTab index={index} />
-        ) : (
+          <HomeTab key={home.key} index={index} initialBrand={home.brand} />
+        ) : tab === 'honey' ? (
           <HoneyTopTab index={index} />
+        ) : (
+          <NearbyTab index={index} onBrowseBrand={browseBrand} />
         )}
         <footer className="mt-8 space-y-1 text-center text-[10px] leading-relaxed text-grey-500">
           <p>{index.dataset.month} 기준 · {index.dataset.totalCount}개 상품 · 전체이용가(주류·담배 제외)</p>

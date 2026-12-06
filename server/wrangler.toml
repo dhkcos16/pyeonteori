@@ -1,0 +1,22 @@
+# 편털이 '내 주변 편의점' 서버 (Cloudflare Workers 무료 플랜)
+# 카카오 REST API 키를 앱 번들에 넣지 않으려고 이 서버를 거쳐요.
+# 배포: npx wrangler secret put KAKAO_REST_API_KEY → npm run deploy
+name = "pyeonteori-nearby"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+# 미니앱 Origin. 실서비스 / 콘솔 QR 테스트 / 로컬 개발 서버
+ALLOWED_ORIGINS = "https://pyeonteori.apps.tossmini.com,https://pyeonteori.private-apps.tossmini.com,http://localhost:5173"
+
+# 같은 IP에서 1분에 20번까지
+[[ratelimits]]
+name = "PER_CLIENT"
+namespace_id = "2001"
+simple = { limit = 20, period = 60 }
+
+# 서버 전체로 1분에 600번까지 (카카오 로컬 API 하루 무료 한도 보호)
+[[ratelimits]]
+name = "GLOBAL"
+namespace_id = "2002"
+simple = { limit = 600, period = 60 }

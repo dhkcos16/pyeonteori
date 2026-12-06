@@ -15,6 +15,16 @@ npm run build:web  # .ait 없이 dist/ 만
 npm run deploy     # 콘솔 업로드 (API 키 필요, 사용자 PC에서)
 ```
 
+## 내 주변 편의점
+
+'내 주변' 탭에서 **내 위치로 찾기**를 누르면 반경 1km 안의 4사 편의점을 브랜드별로 가장 가까운 매장 하나씩 보여주고, 그 편의점에서 이번 달 살만한 행사 3개(꿀템 → 타사보다 싼 것 → 한 세트에 많이 아끼는 것)를 골라줘요.
+
+- 위치: 버튼을 눌렀을 때만 `Device.getLocation`으로 요청 (진입 직후 권한 요청 없음). 거절하면 권한 안내 → 그래도 거절이면 '편의점 골라 보기'로 우회. 토스 앱 밖에서는 브라우저 위치 API
+- 매장 검색: `server/` (Cloudflare Worker → 카카오 로컬 API). 배포 방법은 [server/README.md](server/README.md)
+- `VITE_NEARBY_API_URL`이 비어 있으면 출시 빌드에서 탭이 숨겨져요. 개발 서버와 `VITE_NEARBY_DEMO=true` 빌드는 예시 매장으로 화면을 보여줘요(출시 빌드에서는 쓰지 마세요)
+- 지표: `nearby_search`(stores 수), `nearby_denied`, `cart_add`(from: nearby)
+- 콘솔 앱 정보에 위치 권한 사용 목적("근처 편의점 찾기")을 적어 주세요
+
 ## 실데이터 넣기 (CSV)
 
 편의점 4사는 공개 API가 없어요. 자동 수집은 각사 약관 확인 뒤에 붙이고, 지금은 표로 정리한 행사 목록을 넣어요.

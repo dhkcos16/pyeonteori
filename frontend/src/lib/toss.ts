@@ -3,8 +3,12 @@
  * 토스 앱 밖(로컬 브라우저)에서도 화면이 멈추지 않도록 모든 호출은 실패 시 대체 동작을 가져요.
  */
 import {
+  Accuracy,
   Analytics,
   Clipboard,
+  Device,
+  GetCurrentLocationPermissionError,
+  openURL,
   Share,
   TossAds,
   generateHapticFeedback,
@@ -22,7 +26,9 @@ export type MetricEvent =
   | 'cart_checkout_preview'
   | 'receipt_shared'
   | 'honey_unlock'
-  | 'search';
+  | 'search'
+  | 'nearby_search'
+  | 'nearby_denied';
 
 export function logEvent(name: MetricEvent, params: Record<string, string | number | boolean> = {}) {
   try {
@@ -232,4 +238,56 @@ export class RewardedAd {
     }
     this.cleanup = null;
   }
+}
+
+/* ---------------- 위치 ---------------- */
+
+export type LocationResult = { lat: number; lng: number } | 'denied' | 'unavailable';
+
+function browserLocation(): Promise<LocationResult> {
+  return new Promise((resolve) => {
+    if (!navigator.geolocation) return resolve('unavailable');
+    navigator.geolocation.getCurrentPosition(
+      (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }),
+      (e) => resolve(e.code === e.PERMISSION_DENIED ? 'denied' : 'unavailable'),
+      { enableHighAccuracy: false, timeout: 10_000, maximumAge: 60_000 },
+    );
+  });
+}
+
+/**
+ * 현재 위치를 한 번 가져와요. 사용자가 버튼을 눌렀을 때만 불러요 (진입 직후 권한 요청 금지).
+ * 토스 앱: 권한이 없으면 SDK 권한 안내를 띄우고 허용되면 다시 시도해요.
+ * 토스 앱 밖: 브라우저 위치 API로 대신해요.
+ */
+export async function getMyLocation(): Promise<LocationResult> {
+  const read = async () => {
+    const loc = await Device.getLocation({ accuracy: Accuracy.Balanced });
+    return { lat: loc.coords.latitude, lng: loc.coords.longitude };
+  };
+  try {
+    return await read();
+  } catch (e) {
+    if (e instanceof GetCurrentLocationPermissionError) {
+      try {
+        const r = await Device.getLocation.openPermissionDialog();
+        if (r === 'allowed') return await read();
+      } catch {
+        // 아래에서 거절로 처리
+      }
+      return 'denied';
+    }
+  }
+  return browserLocation();
+}
+
+/** 지도 등 외부 링크. 토스 앱에서는 SDK로 열고, 밖에서는 새 창으로 열어요. */
+export async function openExternal(url: string) {
+  try {
+    await openURL(url);
+    return;
+  } catch {
+    // 토스 앱 밖
+  }
+  window.open(url, '_blank', 'noopener');
 }

@@ -17,9 +17,9 @@ const QUICK = [
 ];
 const CATEGORIES: CategoryCode[] = ['drink', 'snack', 'icecream', 'food', 'life'];
 
-export function HomeTab({ index }: { index: DealIndex }) {
+export function HomeTab({ index, initialBrand = 'ALL' }: { index: DealIndex; initialBrand?: BrandCode | 'ALL' }) {
   const [query, setQuery] = useState('');
-  const [brand, setBrand] = useState<BrandCode | 'ALL'>('ALL');
+  const [brand, setBrand] = useState<BrandCode | 'ALL'>(initialBrand);
   const [promo, setPromo] = useState<PromoType | 'ALL'>('ALL');
   const [cat, setCat] = useState<CategoryCode | 'ALL'>('ALL');
   const [sort, setSort] = useState<Sort>('popular');
