@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useState } from 'react';
 import type { BrandCode } from '@shared/types/deal';
 import { won } from '@shared/utils/format';
 import type { CartTotals } from '@shared/utils/price-calc';
 import { BRAND_STYLE, MEMBERSHIP_LABEL } from '../lib/brand';
-import { Button } from '@toss/tds-mobile';
+import { Button } from './ui/button';
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from './ui/sheet';
+import { Separator } from './ui/separator';
 import { buildShareDeepLink, haptic, logEvent, shareMessage } from '../lib/toss';
 import type { MembershipType } from '@shared/types/deal';
 import { toast } from './Toast';
@@ -20,12 +21,6 @@ interface Props {
 
 /** 공유용 '오늘 아낀 금액' 영수증. 사용자가 공유 버튼을 눌렀을 때만 열린다 (강제 노출 없음). */
 export function ReceiptModal({ month, totals, membership, brands, onClose }: Props) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
   const m = Number(month.slice(5));
   const [sharing, setSharing] = useState(false);
   const share = async () => {
@@ -43,42 +38,41 @@ export function ReceiptModal({ month, totals, membership, brands, onClose }: Pro
     toast(r === 'copied' ? '영수증과 링크를 복사했어요' : '공유했어요');
   };
 
-  return createPortal(
-    <div role="dialog" aria-modal="true" aria-label="절약 영수증" className="fixed inset-0 z-40 flex items-end justify-center bg-black/40" onClick={onClose}>
-      <div className="w-full max-w-[480px] rounded-t-3xl bg-grey-100 p-5 pb-[max(20px,env(safe-area-inset-bottom))] animate-fade-up" onClick={(e) => e.stopPropagation()}>
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-grey-200" />
-        <div className="relative mx-auto max-w-[320px] rounded-2xl bg-white px-5 pt-6 pb-5 font-mono shadow-sm">
-          <p className="text-center text-[11px] font-bold tracking-widest text-grey-500">PYEONTEORI RECEIPT</p>
-          <p className="mt-1 text-center font-sans text-[17px] font-black">오늘 아낀 금액</p>
-          <p className="mt-2 text-center font-sans text-[34px] font-black text-emerald-600">{won(totals.totalSaved)}</p>
-          <p className="text-center font-sans text-[12px] font-bold text-grey-700">정상가 대비 {totals.saveRate}% 절약</p>
-          <div className="my-4 border-t border-dashed border-grey-200" />
-          <dl className="space-y-1.5 text-[12px] text-grey-700">
+  return (
+    <Sheet open onOpenChange={(o) => !o && onClose()}>
+      <SheetContent aria-describedby={undefined} className="bg-muted">
+        <SheetTitle className="sr-only">절약 영수증</SheetTitle>
+        <div className="mx-auto w-full max-w-[320px] rounded-xl border bg-card px-5 pt-6 pb-5 shadow-xs">
+          <p className="text-center font-mono text-[10px] tracking-[0.2em] text-muted-foreground">PYEONTEORI RECEIPT</p>
+          <p className="mt-2 text-center text-sm font-medium">오늘 아낀 금액</p>
+          <p className="mt-1 text-center text-4xl font-semibold tracking-tight text-save tabular-nums">{won(totals.totalSaved)}</p>
+          <SheetDescription className="mt-1 text-center text-xs">정상가 대비 {totals.saveRate}% 절약</SheetDescription>
+          <Separator className="my-4 bg-transparent border-t border-dashed" />
+          <dl className="space-y-1.5 font-mono text-xs text-muted-foreground">
             <Row k="수령 개수" v={`${totals.totalQuantity}개`} />
             <Row k="정상가 합계" v={won(totals.normalTotal)} />
             <Row k="1+1·2+1 행사" v={`-${won(totals.promoDiscount)}`} />
             {membership !== 'NONE' && <Row k={`${MEMBERSHIP_LABEL[membership]} 멤버십(예상)`} v={`-${won(totals.membershipDiscount)}`} />}
           </dl>
-          <div className="my-3 border-t border-dashed border-grey-200" />
-          <Row k="결제 예상" v={won(totals.finalPay)} strong />
-          <p className="mt-3 text-center font-sans text-[11px] text-grey-500">
+          <Separator className="my-3 bg-transparent border-t border-dashed" />
+          <dl className="font-mono"><Row k="결제 예상" v={won(totals.finalPay)} strong /></dl>
+          <p className="mt-4 text-center text-[11px] text-muted-foreground">
             {brands.map((b) => BRAND_STYLE[b].label).join(' · ')} · {m}월 행사
           </p>
         </div>
-        <div className="mt-4 flex gap-2">
-          <button onClick={onClose} className="flex-1 rounded-2xl bg-white py-3.5 text-[14px] font-bold text-grey-700">닫기</button>
-          <div className="flex-[2]"><Button size="large" display="block" loading={sharing} onClick={share}>공유하기</Button></div>
+        <div className="flex gap-2">
+          <Button variant="outline" size="lg" className="flex-1" onClick={onClose}>닫기</Button>
+          <Button size="lg" className="flex-[2]" disabled={sharing} onClick={share}>{sharing ? '공유 중…' : '공유하기'}</Button>
         </div>
-      </div>
-    </div>,
-    document.body,
+      </SheetContent>
+    </Sheet>
   );
 }
 
 function Row({ k, v, strong }: { k: string; v: string; strong?: boolean }) {
   return (
-    <div className={`flex justify-between ${strong ? 'text-[14px] font-black text-grey-900' : ''}`}>
-      <dt>{k}</dt><dd>{v}</dd>
+    <div className={`flex justify-between ${strong ? 'text-sm font-semibold text-foreground' : ''}`}>
+      <dt>{k}</dt><dd className="tabular-nums">{v}</dd>
     </div>
   );
 }

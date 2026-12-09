@@ -13,24 +13,27 @@ import { nearbyEnabled } from './lib/nearby';
 import type { BrandCode } from '@shared/types/deal';
 import { useCartStore } from './stores/useCartStore';
 import { setSoundOn, useSoundOn } from './lib/sound';
+import { ChevronLeft, ShoppingCart, Volume2, VolumeX } from 'lucide-react';
+import { Button } from './components/ui/button';
+import { Tabs, TabsList, TabsTrigger } from './components/ui/tabs';
 
 type Tab = 'home' | 'honey' | 'nearby';
 
 export default function App() {
   const state = useDeals();
   return (
-    <div className="relative mx-auto flex min-h-dvh max-w-[480px] flex-col bg-grey-100 shadow-[0_20px_50px_rgba(25,31,40,0.14)]">
+    <div className="relative mx-auto flex min-h-dvh max-w-[480px] flex-col bg-background">
       {state.status === 'ready' ? (
         <Main index={state.index} />
       ) : (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
           {state.status === 'loading' ? (
-            <p className="text-[14px] font-semibold text-grey-500">이번 달 행사 불러오는 중…</p>
+            <p className="text-sm text-muted-foreground">이번 달 행사 불러오는 중…</p>
           ) : (
             <>
-              <p className="text-[15px] font-bold">행사 정보를 불러오지 못했어요</p>
-              <p className="text-[12px] text-grey-500">네트워크 상태를 확인하고 다시 시도해 주세요 ({state.message})</p>
-              <button onClick={state.retry} className="rounded-xl bg-toss-blue px-4 py-2.5 text-[13px] font-bold text-white">다시 시도</button>
+              <p className="text-[15px] font-semibold">행사 정보를 불러오지 못했어요</p>
+              <p className="text-xs text-muted-foreground">네트워크 상태를 확인하고 다시 시도해 주세요 ({state.message})</p>
+              <Button onClick={state.retry}>다시 시도</Button>
             </>
           )}
         </div>
@@ -78,46 +81,41 @@ function Main({ index }: { index: DealIndex }) {
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-grey-100 bg-white">
-        <div className="flex items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2.5">
+      <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur">
+        <div className="flex h-14 items-center justify-between px-4">
+          <div className="flex items-center gap-2">
             {cartOpen ? (
-              <button onClick={closeCart} aria-label="뒤로가기" className="-ml-1 flex h-8 w-8 items-center justify-center rounded-full active:bg-grey-100">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
-              </button>
+              <Button variant="ghost" size="icon-sm" onClick={closeCart} aria-label="뒤로가기" className="-ml-2"><ChevronLeft className="size-5" /></Button>
             ) : (
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-toss-blue text-[12px] font-black text-white">1+</div>
+              <div className="flex size-7 items-center justify-center rounded-md bg-primary text-[11px] font-bold text-primary-foreground">1+</div>
             )}
-            <h1 className="text-[16px] font-extrabold tracking-tight">
-              {cartOpen ? '편털 장바구니' : <>편털이 <span className="text-[12px] font-semibold text-toss-blue">· {month}월 행사</span></>}
+            <h1 className="text-base font-semibold tracking-tight">
+              {cartOpen ? '장바구니' : <>편털이 <span className="ml-0.5 text-xs font-normal text-muted-foreground">{month}월 행사</span></>}
             </h1>
           </div>
           {!cartOpen && (
-            <div className="flex items-center gap-1.5">
-            <button onClick={() => setSoundOn(!sound)} aria-label={sound ? '효과음 끄기' : '효과음 켜기'} aria-pressed={sound}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-[15px] active:bg-grey-100">
-              {sound ? '🔊' : '🔇'}
-            </button>
-            <button onClick={openCart} className="flex items-center gap-1.5 rounded-full bg-toss-blue-light px-3 py-1.5 text-xs font-bold text-toss-blue-dark">
-              🛒 장바구니 {totals.totalSets}
-              {totals.totalSaved > 0 && <span className="text-emerald-600">{won(totals.totalSaved)} 아낌</span>}
-            </button>
+            <div className="flex items-center gap-1">
+              <Button variant="ghost" size="icon-sm" onClick={() => setSoundOn(!sound)} aria-label={sound ? '효과음 끄기' : '효과음 켜기'} aria-pressed={sound} className="text-muted-foreground">
+                {sound ? <Volume2 /> : <VolumeX />}
+              </Button>
+              <Button variant="outline" size="sm" onClick={openCart} aria-label={`장바구니 ${totals.totalSets}세트`} className="gap-1.5">
+                <ShoppingCart />
+                <span className="tabular-nums">{totals.totalSets}</span>
+                {totals.totalSaved > 0 && <span className="font-semibold text-save tabular-nums">{won(totals.totalSaved)}</span>}
+              </Button>
             </div>
           )}
         </div>
         {!cartOpen && (
-          <nav className="flex px-4" role="tablist">
-            {tabs.map(([k, label]) => (
-              <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
-                className={`flex-1 border-b-2 py-3 text-sm ${tab === k ? 'border-grey-900 font-bold' : 'border-transparent font-medium text-grey-500'}`}>
-                {label}
-              </button>
-            ))}
-          </nav>
+          <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="px-4 pb-3">
+            <TabsList className="w-full">
+              {tabs.map(([k, label]) => <TabsTrigger key={k} value={k}>{label}</TabsTrigger>)}
+            </TabsList>
+          </Tabs>
         )}
       </header>
 
-      <main className="flex-1 px-4 pt-3.5 pb-32">
+      <main className="flex-1 bg-muted/40 px-4 pt-4 pb-32">
         {cartOpen ? (
           <CartSheet index={index} onBrowse={closeCart} />
         ) : tab === 'home' ? (
@@ -127,7 +125,7 @@ function Main({ index }: { index: DealIndex }) {
         ) : (
           <NearbyTab index={index} onBrowseBrand={browseBrand} />
         )}
-        <footer className="mt-8 space-y-1 text-center text-[10px] leading-relaxed text-grey-500">
+        <footer className="mt-8 space-y-1 text-center text-[11px] leading-relaxed text-muted-foreground">
           <p>{index.dataset.month} 기준 · {index.dataset.totalCount}개 상품 · 전체이용가(주류·담배 제외)</p>
           <p>행사 정보는 매장 사정에 따라 다를 수 있어요. 구매 전 매장에서 확인해 주세요.</p>
         </footer>

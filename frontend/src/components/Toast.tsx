@@ -10,11 +10,12 @@ const useToast = create<{ msg: string | null; t?: number; show: (m: string) => v
 
 export const toast = (m: string) => useToast.getState().show(m);
 
+/** shadcn Sonner 느낌의 간단한 토스트 */
 export function Toast() {
   const msg = useToast((s) => s.msg);
   if (!msg) return null;
   return (
-    <div role="status" className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-full bg-grey-900/95 px-4 py-2.5 text-[13px] font-semibold text-white shadow-lg animate-fade-up">
+    <div role="status" className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-lg border bg-popover px-4 py-2.5 text-[13px] font-medium text-popover-foreground shadow-lg animate-fade-up">
       {msg}
     </div>
   );

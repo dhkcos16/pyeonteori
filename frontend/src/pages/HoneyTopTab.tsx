@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button } from '@toss/tds-mobile';
 import { won } from '@shared/utils/format';
 import { calcSets } from '@shared/utils/price-calc';
 import { PromoBadge } from '../components/Badges';
@@ -11,6 +10,11 @@ import { RewardedAd, logEvent } from '../lib/toss';
 import { useCartStore } from '../stores/useCartStore';
 import { playSfx } from '../lib/sound';
 import { BriefingPlayer } from '../components/BriefingPlayer';
+import { Flame, Plus, Trophy } from 'lucide-react';
+import { cn } from '../lib/utils';
+import { Badge } from '../components/ui/badge';
+import { Button } from '../components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 
 export function HoneyTopTab({ index }: { index: DealIndex }) {
   const add = useCartStore((s) => s.add);
@@ -48,85 +52,91 @@ export function HoneyTopTab({ index }: { index: DealIndex }) {
   };
 
   return (
-    <section className="space-y-4 animate-fade-up">
+    <section className="space-y-3 animate-fade-up">
       <BriefingPlayer month={index.dataset.month} />
-      <div className="rounded-2xl bg-gradient-to-r from-toss-blue-light to-indigo-50 p-4">
-        <p className="text-[13px] font-extrabold text-toss-blue-dark">🏆 같은 상품, 어디가 제일 쌀까?</p>
-        <p className="mt-0.5 text-[12px] text-grey-700">CU·GS25·세븐일레븐·이마트24에서 동시에 행사 중인 상품의 개당 실질가를 비교해요</p>
+
+      <Card>
+        <CardHeader className="flex-row items-center justify-between">
+          <CardTitle className="flex items-center gap-1.5"><Flame className="size-4 text-orange-500" />{month}월 1+1 가성비 꿀템 TOP</CardTitle>
+          {locked && <Badge variant="secondary">무료 {visible.length} / {honey.length}</Badge>}
+        </CardHeader>
+        <CardContent className="pt-2">
+          <ol>
+            {visible.map((d, i) => (
+              <li key={d.id} className="flex items-center justify-between gap-3 border-b py-3 last:border-0">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold tabular-nums', i < 3 ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground')}>{i + 1}</span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">{d.name}</p>
+                    <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground">
+                      <span className="size-1.5 shrink-0 rounded-full" style={{ background: BRAND_STYLE[d.brand].color }} aria-hidden />
+                      {BRAND_STYLE[d.brand].label} · 개당 <span className="tabular-nums">{won(d.unitPrice)}</span> · <span className="text-save tabular-nums">{won(d.originalPrice)} 이득</span>
+                    </p>
+                  </div>
+                </div>
+                <Button variant="outline" size="xs" onClick={() => addOne(d.id)}><Plus />담기</Button>
+              </li>
+            ))}
+          </ol>
+          {locked && (
+            <Button variant="secondary" className="mt-3 w-full" disabled={busy} onClick={unlock}>
+              광고 보고 숨은 1+1 꿀템 전체 보기
+            </Button>
+          )}
+        </CardContent>
+      </Card>
+
+      <div className="px-0.5 pt-2">
+        <p className="flex items-center gap-1.5 text-sm font-semibold"><Trophy className="size-4" />같은 상품, 어디가 제일 쌀까?</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">여러 편의점에서 동시에 행사 중인 상품의 개당 실질가를 비교해요</p>
       </div>
 
       {index.compareGroups.length === 0 && (
-        <div className="card p-6 text-center text-[13px] text-grey-500">이번 달은 여러 편의점이 겹치는 행사 상품이 없어요</div>
+        <Card className="p-6 text-center text-[13px] text-muted-foreground">이번 달은 여러 편의점이 겹치는 행사 상품이 없어요</Card>
       )}
 
       {index.compareGroups.slice(0, showAll ? undefined : 5).map((group) => {
         const best = group[0];
         const diff = group[group.length - 1].unitPrice - best.unitPrice;
         return (
-          <div key={best.normalizedKey} className="card space-y-2.5 p-4">
-            <div className="flex items-start justify-between gap-2">
-              <span className="text-[14px] font-extrabold">{best.name}</span>
+          <Card key={best.normalizedKey}>
+            <CardHeader className="flex-row items-start justify-between gap-2">
+              <CardTitle className="text-sm">{best.name}</CardTitle>
               {diff > 0 ? (
-                <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">{BRAND_STYLE[best.brand].label} 최저 (개당 -{won(diff)})</span>
+                <Badge variant="save">{BRAND_STYLE[best.brand].label} 개당 -{won(diff)}</Badge>
               ) : (
-                <span className="shrink-0 rounded-full bg-grey-100 px-2 py-0.5 text-[11px] font-bold text-grey-700">가격 동일</span>
+                <Badge variant="secondary">가격 동일</Badge>
               )}
-            </div>
-            <ul className="space-y-1.5">
-              {group.map((item, i) => {
-                const win = i === 0 && diff > 0;
-                return (
-                  <li key={item.id} className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 ${win ? 'border-toss-blue bg-[#F8FBFF]' : 'border-grey-200 bg-grey-50'}`}>
-                    <div className="flex min-w-0 items-center gap-1.5">
-                      <span className="w-[4.5rem] shrink-0 truncate text-[12px] font-extrabold" style={{ color: BRAND_STYLE[item.brand].color }}>{BRAND_STYLE[item.brand].label}</span>
-                      <PromoBadge promo={item.promo} />
-                      <span className={`ml-1 text-[14px] font-black whitespace-nowrap ${win ? 'text-toss-blue' : 'text-grey-700'}`}>개당 {won(item.unitPrice)}</span>
-                    </div>
-                    <button onClick={() => addOne(item.id)}
-                      className={`shrink-0 rounded-lg px-3 py-1.5 text-[11px] font-bold ${win ? 'bg-toss-blue text-white' : 'bg-grey-200 text-grey-700'}`}>
-                      담기
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+            </CardHeader>
+            <CardContent className="pt-3">
+              <ul className="divide-y rounded-lg border">
+                {group.map((item, i) => {
+                  const win = i === 0 && diff > 0;
+                  return (
+                    <li key={item.id} className={cn('flex items-center justify-between gap-2 px-3 py-2.5', win && 'bg-save-soft/60')}>
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="flex w-[4.75rem] shrink-0 items-center gap-1.5 truncate text-xs font-medium">
+                          <span className="size-1.5 rounded-full" style={{ background: BRAND_STYLE[item.brand].color }} aria-hidden />
+                          {BRAND_STYLE[item.brand].label}
+                        </span>
+                        <PromoBadge promo={item.promo} />
+                        <span className={cn('ml-1 text-sm whitespace-nowrap tabular-nums', win ? 'font-semibold' : 'text-muted-foreground')}>개당 {won(item.unitPrice)}</span>
+                      </div>
+                      <Button variant={win ? 'default' : 'outline'} size="xs" onClick={() => addOne(item.id)}>담기</Button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </CardContent>
+          </Card>
         );
       })}
 
       {!showAll && index.compareGroups.length > 5 && (
-        <button onClick={() => setShowAll(true)} className="w-full rounded-xl bg-white py-3 text-[13px] font-bold text-grey-700">
+        <Button variant="outline" className="w-full" onClick={() => setShowAll(true)}>
           비교 상품 {index.compareGroups.length - 5}개 더 보기
-        </button>
+        </Button>
       )}
-
-      <div className="card space-y-3 p-4">
-        <div className="flex items-center justify-between">
-          <h3 className="text-[15px] font-extrabold">🔥 {month}월 1+1 가성비 꿀템 TOP</h3>
-          {locked && <span className="rounded-md bg-toss-blue-light px-2 py-0.5 text-[11px] font-bold text-toss-blue">무료 {visible.length} / {honey.length}</span>}
-        </div>
-        <ol className="space-y-0">
-          {visible.map((d, i) => (
-            <li key={d.id} className="flex items-center justify-between gap-2 border-b border-grey-100 py-2.5 last:border-0">
-              <div className="flex min-w-0 items-center gap-2.5">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-toss-blue-light text-[11px] font-black text-toss-blue">{i + 1}</span>
-                <div className="min-w-0">
-                  <p className="truncate text-[13px] font-bold">{d.name}</p>
-                  <p className="truncate text-[11px] text-grey-500">
-                    <span className="font-bold" style={{ color: BRAND_STYLE[d.brand].color }}>{BRAND_STYLE[d.brand].label}</span> · 개당 {won(d.unitPrice)} · 1세트에 {won(d.originalPrice)} 이득
-                  </p>
-                </div>
-              </div>
-              <button onClick={() => addOne(d.id)} className="shrink-0 rounded-lg bg-grey-100 px-2.5 py-1.5 text-[11px] font-bold">+ 담기</button>
-            </li>
-          ))}
-        </ol>
-        {locked && (
-          <Button display="block" variant="weak" loading={busy} onClick={unlock}>
-            광고 보고 숨은 1+1 꿀템 전체 보기
-          </Button>
-        )}
-      </div>
     </section>
   );
 }

@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { Headphones, Pause, Play } from 'lucide-react';
 import { logEvent } from '../lib/toss';
+import { Button } from './ui/button';
+import { Card } from './ui/card';
 
 interface BriefingMeta { month: string; text: string; audio: string }
 
@@ -49,27 +52,26 @@ export function BriefingPlayer({ month }: { month: string }) {
   };
 
   return (
-    <div className="card p-4">
+    <Card className="p-4">
       <div className="flex items-center gap-3">
-        <button onClick={toggle} aria-label={playing ? '브리핑 일시정지' : '브리핑 듣기'}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-toss-blue text-white active:bg-toss-blue-dark">
-          {playing ? (
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
-          ) : (
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg>
-          )}
-        </button>
+        <Button size="icon" onClick={toggle} aria-label={playing ? '브리핑 일시정지' : '브리핑 듣기'} className="size-10 rounded-full">
+          {playing ? <Pause className="fill-current" /> : <Play className="ml-0.5 fill-current" />}
+        </Button>
         <div className="min-w-0 flex-1">
-          <p className="text-[14px] font-extrabold">🎧 {Number(month.slice(5))}월 꿀템 음성 브리핑{duration > 0 && <span className="ml-1 text-[11px] font-semibold text-grey-500">{mmss(duration)}</span>}</p>
-          <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-grey-100">
-            <div className="h-full rounded-full bg-toss-blue transition-[width] duration-200" style={{ width: `${Math.round(progress * 100)}%` }} />
+          <p className="flex items-center gap-1.5 text-sm font-semibold">
+            <Headphones className="size-4 text-muted-foreground" />
+            {Number(month.slice(5))}월 꿀템 음성 브리핑
+            {duration > 0 && <span className="text-xs font-normal text-muted-foreground tabular-nums">{mmss(duration)}</span>}
+          </p>
+          <div className="mt-2 h-1 overflow-hidden rounded-full bg-muted">
+            <div className="h-full rounded-full bg-primary transition-[width] duration-200" style={{ width: `${Math.round(progress * 100)}%` }} />
           </div>
         </div>
-        <button onClick={() => setShowText((v) => !v)} className="shrink-0 rounded-lg bg-grey-100 px-2.5 py-1.5 text-[11px] font-bold text-grey-700">
+        <Button variant="ghost" size="xs" onClick={() => setShowText((v) => !v)} className="text-muted-foreground">
           {showText ? '접기' : '글로 보기'}
-        </button>
+        </Button>
       </div>
-      {showText && <p className="mt-3 whitespace-pre-line text-[12px] leading-relaxed text-grey-700">{meta.text}</p>}
-    </div>
+      {showText && <p className="mt-3 whitespace-pre-line border-t pt-3 text-xs leading-relaxed text-muted-foreground">{meta.text}</p>}
+    </Card>
   );
 }
