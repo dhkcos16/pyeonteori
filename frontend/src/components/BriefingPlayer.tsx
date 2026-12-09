@@ -9,13 +9,30 @@ export function BriefingPlayer({ month }: { month: string }) {
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [showText, setShowText] = useState(false);
+  const [duration, setDuration] = useState(0);
   const audio = useRef<HTMLAudioElement | null>(null);
+
+  const bind = (a: HTMLAudioElement) => {
+    a.ontimeupdate = () => setProgress(a.duration ? a.currentTime / a.duration : 0);
+    a.onended = () => { setPlaying(false); setProgress(0); };
+    a.onpause = () => setPlaying(false);
+    a.onplay = () => setPlaying(true);
+    audio.current = a;
+  };
+  const mmss = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
 
   useEffect(() => {
     let alive = true;
     fetch('./data/briefing-latest.json', { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: BriefingMeta | null) => alive && d?.month === month && d.audio && setMeta(d))
+      .then((d: BriefingMeta | null) => {
+        if (!alive || d?.month !== month || !d.audio) return;
+        setMeta(d);
+        const a = new Audio(d.audio);
+        a.preload = 'metadata';
+        a.onloadedmetadata = () => alive && setDuration(a.duration || 0);
+        bind(a);
+      })
       .catch(() => undefined);
     return () => { alive = false; audio.current?.pause(); };
   }, [month]);
@@ -23,15 +40,8 @@ export function BriefingPlayer({ month }: { month: string }) {
   if (!meta) return null;
 
   const toggle = () => {
-    if (!audio.current) {
-      const a = new Audio(meta.audio);
-      a.ontimeupdate = () => setProgress(a.duration ? a.currentTime / a.duration : 0);
-      a.onended = () => { setPlaying(false); setProgress(0); };
-      a.onpause = () => setPlaying(false);
-      a.onplay = () => setPlaying(true);
-      audio.current = a;
-    }
-    const a = audio.current;
+    if (!audio.current) bind(new Audio(meta.audio));
+    const a = audio.current!;
     if (a.paused) {
       void a.play().catch(() => setPlaying(false));
       logEvent('briefing_play', { month });
@@ -50,7 +60,7 @@ export function BriefingPlayer({ month }: { month: string }) {
           )}
         </button>
         <div className="min-w-0 flex-1">
-          <p className="text-[14px] font-extrabold">🎧 {Number(month.slice(5))}월 꿀템 30초 브리핑</p>
+          <p className="text-[14px] font-extrabold">🎧 {Number(month.slice(5))}월 꿀템 음성 브리핑{duration > 0 && <span className="ml-1 text-[11px] font-semibold text-grey-500">{mmss(duration)}</span>}</p>
           <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-grey-100">
             <div className="h-full rounded-full bg-toss-blue transition-[width] duration-200" style={{ width: `${Math.round(progress * 100)}%` }} />
           </div>
