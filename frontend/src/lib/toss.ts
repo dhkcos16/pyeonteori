@@ -16,6 +16,7 @@ import {
   showFullScreenAd,
 } from '@apps-in-toss/web-framework';
 import { config } from './config';
+import { pauseAppAudio } from './sound';
 
 export const APP_NAME = 'pyeonteori';
 
@@ -205,9 +206,11 @@ export class RewardedAd {
     return new Promise((resolve) => {
       let earned = false;
       let settled = false;
+      const resumeAudio = pauseAppAudio();
       const done = (r: 'rewarded' | 'free' | 'skipped') => {
         if (settled) return;
         settled = true;
+        resumeAudio();
         this.state = 'idle';
         resolve(r);
         this.preload();

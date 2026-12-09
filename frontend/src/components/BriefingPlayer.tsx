@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Headphones, Pause, Play } from 'lucide-react';
 import { logEvent } from '../lib/toss';
+import { registerLongAudio } from '../lib/sound';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
 
@@ -14,6 +15,7 @@ export function BriefingPlayer({ month }: { month: string }) {
   const [showText, setShowText] = useState(false);
   const [duration, setDuration] = useState(0);
   const audio = useRef<HTMLAudioElement | null>(null);
+  const unregister = useRef<(() => void) | null>(null);
 
   const bind = (a: HTMLAudioElement) => {
     a.ontimeupdate = () => setProgress(a.duration ? a.currentTime / a.duration : 0);
@@ -21,6 +23,8 @@ export function BriefingPlayer({ month }: { month: string }) {
     a.onpause = () => setPlaying(false);
     a.onplay = () => setPlaying(true);
     audio.current = a;
+    unregister.current?.();
+    unregister.current = registerLongAudio(a);
   };
   const mmss = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
 
@@ -37,7 +41,7 @@ export function BriefingPlayer({ month }: { month: string }) {
         bind(a);
       })
       .catch(() => undefined);
-    return () => { alive = false; audio.current?.pause(); };
+    return () => { alive = false; audio.current?.pause(); unregister.current?.(); };
   }, [month]);
 
   if (!meta) return null;
