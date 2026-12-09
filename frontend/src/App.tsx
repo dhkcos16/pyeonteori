@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { won } from '@shared/utils/format';
-import { SavingsBanner } from './components/SavingsBanner';
+import { BottomNav, type NavItem } from './components/BottomNav';
 import { Toast } from './components/Toast';
 import { logEvent } from './lib/toss';
 import { useDeals, type DealIndex } from './lib/data';
@@ -13,9 +13,8 @@ import { nearbyEnabled } from './lib/nearby';
 import type { BrandCode } from '@shared/types/deal';
 import { useCartStore } from './stores/useCartStore';
 import { setSoundOn, useSoundOn } from './lib/sound';
-import { ChevronLeft, ShoppingCart, Volume2, VolumeX } from 'lucide-react';
+import { ChevronLeft, Flame, House, MapPin, ShoppingCart, Volume2, VolumeX } from 'lucide-react';
 import { Button } from './components/ui/button';
-import { Tabs, TabsList, TabsTrigger } from './components/ui/tabs';
 
 type Tab = 'home' | 'honey' | 'nearby';
 
@@ -52,10 +51,15 @@ function Main({ index }: { index: DealIndex }) {
     setTab('home');
     window.scrollTo(0, 0);
   }, []);
-  const tabs: [Tab, string][] = [['home', '행사 찾기'], ['honey', '꿀템 · 비교'], ...(nearbyEnabled() ? [['nearby', '내 주변'] as [Tab, string]] : [])];
   const { totals } = useCartTotals(index);
   const month = Number(index.dataset.month.slice(5));
   const sound = useSoundOn();
+  const nav: NavItem[] = [
+    { key: 'home', label: '행사 찾기', icon: House },
+    { key: 'honey', label: '꿀템 · 비교', icon: Flame },
+    ...(nearbyEnabled() ? [{ key: 'nearby', label: '내 주변', icon: MapPin }] : []),
+    { key: 'cart', label: '장바구니', icon: ShoppingCart, badge: totals.totalSets },
+  ];
 
   useEffect(() => {
     useCartStore.getState().syncMonth(index.dataset.month, new Set(index.byId.keys()));
@@ -95,24 +99,17 @@ function Main({ index }: { index: DealIndex }) {
           </div>
           {!cartOpen && (
             <div className="flex items-center gap-1">
+              {totals.totalSaved > 0 && (
+                <button type="button" onClick={openCart} className="rounded-full bg-save-soft px-2.5 py-1 text-xs font-semibold text-save tabular-nums">
+                  {won(totals.totalSaved)} 아끼는 중
+                </button>
+              )}
               <Button variant="ghost" size="icon-sm" onClick={() => setSoundOn(!sound)} aria-label={sound ? '효과음 끄기' : '효과음 켜기'} aria-pressed={sound} className="text-muted-foreground">
                 {sound ? <Volume2 /> : <VolumeX />}
-              </Button>
-              <Button variant="outline" size="sm" onClick={openCart} aria-label={`장바구니 ${totals.totalSets}세트`} className="gap-1.5">
-                <ShoppingCart />
-                <span className="tabular-nums">{totals.totalSets}</span>
-                {totals.totalSaved > 0 && <span className="font-semibold text-save tabular-nums">{won(totals.totalSaved)}</span>}
               </Button>
             </div>
           )}
         </div>
-        {!cartOpen && (
-          <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="px-4 pb-3">
-            <TabsList className="w-full">
-              {tabs.map(([k, label]) => <TabsTrigger key={k} value={k}>{label}</TabsTrigger>)}
-            </TabsList>
-          </Tabs>
-        )}
       </header>
 
       <main className="flex-1 bg-muted/40 px-4 pt-4 pb-32">
@@ -131,7 +128,16 @@ function Main({ index }: { index: DealIndex }) {
         </footer>
       </main>
 
-      {!cartOpen && <SavingsBanner totals={totals} onOpen={openCart} />}
+      <BottomNav
+        items={nav}
+        active={cartOpen ? 'cart' : tab}
+        onSelect={(k) => {
+          if (k === 'cart') return openCart();
+          if (cartOpen) closeCart();
+          setTab(k as Tab);
+          window.scrollTo(0, 0);
+        }}
+      />
     </>
   );
 }
