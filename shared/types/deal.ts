@@ -15,6 +15,8 @@ export interface DealItem {
   unitPrice: number; // 행사 적용 개당 실질가
   discountRate: number; // 50 또는 33
   isHoneyPick?: boolean;
+  /** 상품 이미지(2x 해상도, 정사각형 권장 128px 이상). 직접 촬영했거나 사용 허락받은 이미지만. 없으면 카테고리 이모지 */
+  image?: string;
   updatedAt: string; // "2026-12-01"
 }
 
@@ -39,4 +41,5 @@ export interface RawDeal {
   price: number;
   sourceCategory?: string;
   isHoneyPick?: boolean;
+  image?: string;
 }

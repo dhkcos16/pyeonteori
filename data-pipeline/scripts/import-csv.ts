@@ -11,6 +11,8 @@
  *   정상가(price)   1개 가격, "2,200" / "2200원" 모두 됨
  *   카테고리(category)  선택. 음료·과자·아이스크림·간편식·생활 등
  *   꿀템(honey)     선택. Y / O / 1 / true 면 가성비 TOP 후보
+ *   이미지(image)   선택. 2x 해상도 이미지 주소(https://…) 또는 frontend/public/images/ 아래 파일(images/콜라.webp).
+ *                   직접 촬영했거나 사용 허락받은 이미지만 넣으세요. 비우면 카테고리 이모지
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
@@ -25,8 +27,9 @@ const HEADER: Record<string, keyof Row> = {
   정상가: 'price', 가격: 'price', price: 'price',
   카테고리: 'category', 분류: 'category', category: 'category',
   꿀템: 'honey', 추천: 'honey', honey: 'honey',
+  이미지: 'image', 사진: 'image', image: 'image',
 };
-type Row = { brand: string; name: string; promo: string; price: string; category: string; honey: string };
+type Row = { brand: string; name: string; promo: string; price: string; category: string; honey: string; image: string };
 
 const BRAND_ALIASES: Record<string, BrandCode> = {
   cu: 'CU', 씨유: 'CU',
@@ -73,6 +76,7 @@ export function csvToRawDeals(text: string, fileLabel = 'csv'): ImportResult {
       price,
       ...(r.category ? { sourceCategory: r.category } : {}),
       ...(/^(y|yes|o|1|true|✓|v)$/i.test(r.honey ?? '') ? { isHoneyPick: true } : {}),
+      ...(r.image ? { image: r.image } : {}),
     });
   });
   return { deals, errors };

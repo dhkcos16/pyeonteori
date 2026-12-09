@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import type { DealItem } from '@shared/types/deal';
 import { won } from '@shared/utils/format';
 import type { BestPriceInfo } from '@shared/utils/price-calc';
@@ -18,9 +18,7 @@ export const DealCard = memo(function DealCard({ deal, best }: { deal: DealItem;
   return (
     <div className="card flex items-center justify-between gap-3 p-3.5">
       <div className="flex min-w-0 flex-1 items-start gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-grey-100 text-xl" aria-hidden>
-          {CATEGORY_META[deal.category].emoji}
-        </div>
+        <Thumb deal={deal} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1">
             <BrandBadge brand={deal.brand} />
@@ -61,3 +59,17 @@ export const DealCard = memo(function DealCard({ deal, best }: { deal: DealItem;
     </div>
   );
 });
+
+/** 상품 이미지(2x 소스를 44px로 표시). 없거나 불러오지 못하면 카테고리 이모지 */
+function Thumb({ deal }: { deal: DealItem }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-grey-100 text-xl" aria-hidden>
+      {deal.image && !failed ? (
+        <img src={deal.image} alt="" width={44} height={44} loading="lazy" decoding="async" className="h-11 w-11 object-cover" onError={() => setFailed(true)} />
+      ) : (
+        CATEGORY_META[deal.category].emoji
+      )}
+    </div>
+  );
+}

@@ -37,6 +37,13 @@ describe('CSV → RawDeal', () => {
     const { dataset } = normalizeDeals(deals, '2027-01', '2027-01-01');
     expect(dataset.totalCount).toBe(4);
   });
+  it('이미지 열은 선택, 파이프라인은 https·images/ 경로만 통과', () => {
+    const { deals } = csvToRawDeals('편의점,상품명,행사,정상가,이미지\nCU,콜라,1+1,1000,images/cola@2x.webp\nCU,사이다,1+1,1000,http://x/a.png\nCU,환타,1+1,1000,');
+    expect(deals[0].image).toBe('images/cola@2x.webp');
+    expect(deals[2].image).toBeUndefined();
+    const { dataset } = normalizeDeals(deals, '2027-01', '2027-01-01');
+    expect(dataset.items.map((i) => i.image)).toEqual(['images/cola@2x.webp', undefined, undefined]);
+  });
   it('영문 머리글·열 순서 바뀜', () => {
     const { deals } = csvToRawDeals('price,name,brand,promo\n1000,콜라,CU,1+1');
     expect(deals[0]).toMatchObject({ brand: 'CU', name: '콜라', price: 1000 });

@@ -66,6 +66,7 @@ export function normalizeDeals(raw: RawDeal[], month: string, updatedAt: string)
       unitPrice: calcUnitPrice(r.price, promo),
       discountRate: calcDiscountRate(promo),
       ...(r.isHoneyPick ? { isHoneyPick: true } : {}),
+      ...(r.image && /^(https:\/\/|\.\/|images\/)/.test(r.image) ? { image: r.image } : {}),
       updatedAt,
     });
   }

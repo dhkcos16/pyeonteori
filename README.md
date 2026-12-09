@@ -30,7 +30,8 @@ npm run deploy     # 콘솔 업로드 (API 키 필요, 사용자 PC에서)
 편의점 4사는 공개 API가 없어요. 자동 수집은 각사 약관 확인 뒤에 붙이고, 지금은 표로 정리한 행사 목록을 넣어요.
 
 1. `data-pipeline/input/_template/deals.csv` 를 복사해 `data-pipeline/input/2027-01/cu.csv` 처럼 둠 (엑셀·구글 시트에서 'CSV UTF-8'로 저장)
-2. 열: `편의점, 상품명, 행사(1+1|2+1), 정상가, 카테고리(선택), 꿀템(선택: Y)` — 머리글 순서·영문(brand,name,promo,price) 무관
+2. 열: `편의점, 상품명, 행사(1+1|2+1), 정상가, 카테고리(선택), 꿀템(선택: Y), 이미지(선택)` — 머리글 순서·영문(brand,name,promo,price,image) 무관
+   - 이미지: 2x 해상도(카드 44px → 128px 정사각형 권장, WebP) 파일을 `frontend/public/images/`에 두고 `images/파일명.webp`로 적거나 `https://` 주소. **직접 촬영했거나 사용 허락받은 이미지만** 넣으세요(편의점·제조사 사진 무단 사용 금지). 비우거나 불러오지 못하면 카테고리 이모지
 3. `npm run import -- 2027-01` → `raw/2027-01/*.json` (잘못된 행은 줄 번호와 함께 알려 주고 건너뜀)
 4. `npm run data -- 2027-01` → 주류 제외·정규화·최저가 비교 → 배포 JSON
 5. `npm test` 로 주류 0건 확인 후 `npm run build`
