@@ -3,6 +3,7 @@ import type { BrandCode } from '@shared/types/deal';
 import { won } from '@shared/utils/format';
 import { formatDistance, rankDealsForBrand, walkMinutes, type NearbyStore } from '@shared/utils/nearby';
 import { BrandBadge, PromoBadge } from '../components/Badges';
+import { ProductArt } from '../components/ProductArt';
 import { toast } from '../components/Toast';
 import { BRAND_STYLE } from '../lib/brand';
 import type { DealIndex } from '../lib/data';
@@ -131,6 +132,8 @@ export function NearbyTab({ index, onBrowseBrand }: { index: DealIndex; onBrowse
                           const b = index.best.get(d.id);
                           return (
                             <li key={d.id} className="flex items-center justify-between gap-2 border-b py-2.5 last:border-0">
+                              <div className="flex min-w-0 items-center gap-3">
+                              <ProductArt name={d.name} category={d.category} className="size-10" />
                               <div className="min-w-0">
                                 <p className="truncate text-sm font-medium">{d.name}</p>
                                 <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
@@ -138,6 +141,7 @@ export function NearbyTab({ index, onBrowseBrand }: { index: DealIndex; onBrowse
                                   <span className="font-medium whitespace-nowrap text-foreground tabular-nums">개당 {won(d.unitPrice)}</span>
                                   {b && <span className="inline-flex items-center gap-0.5 whitespace-nowrap text-save"><Trophy className="size-3" />타사보다 -{won(b.cheaperBy)}</span>}
                                 </p>
+                              </div>
                               </div>
                               <Button variant="outline" size="xs"
                                 onClick={() => { add(d.id, 1); haptic('tickWeak'); playSfx('add'); logEvent('cart_add', { id: d.id, from: 'nearby' }); toast('장바구니에 담았어요'); }}>

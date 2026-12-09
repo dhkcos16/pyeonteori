@@ -10,6 +10,7 @@ import { RewardedAd, logEvent } from '../lib/toss';
 import { useCartStore } from '../stores/useCartStore';
 import { playSfx } from '../lib/sound';
 import { BriefingPlayer } from '../components/BriefingPlayer';
+import { ProductArt } from '../components/ProductArt';
 import { Flame, Plus, Trophy } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { Badge } from '../components/ui/badge';
@@ -66,6 +67,7 @@ export function HoneyTopTab({ index }: { index: DealIndex }) {
               <li key={d.id} className="flex items-center justify-between gap-3 border-b py-3 last:border-0">
                 <div className="flex min-w-0 items-center gap-3">
                   <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold tabular-nums', i < 3 ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground')}>{i + 1}</span>
+                  <ProductArt name={d.name} category={d.category} className="size-10" />
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{d.name}</p>
                     <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground">

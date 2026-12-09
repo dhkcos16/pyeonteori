@@ -5,7 +5,7 @@ import { won } from '@shared/utils/format';
 import type { BestPriceInfo } from '@shared/utils/price-calc';
 import { haptic, logEvent } from '../lib/toss';
 import { playSfx } from '../lib/sound';
-import { CATEGORY_META } from '../lib/brand';
+import { ProductArt } from './ProductArt';
 import { cn } from '../lib/utils';
 import { useCartStore } from '../stores/useCartStore';
 import { BrandBadge, PromoBadge } from './Badges';
@@ -23,9 +23,7 @@ export const DealCard = memo(function DealCard({ deal, best }: { deal: DealItem;
 
   return (
     <Card className="flex items-center gap-3 p-3">
-      <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-muted text-xl" aria-hidden>
-        {CATEGORY_META[deal.category].emoji}
-      </div>
+      <ProductArt name={deal.name} category={deal.category} className="size-12" />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-1">
           <BrandBadge brand={deal.brand} />
