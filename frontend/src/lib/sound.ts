@@ -42,15 +42,8 @@ export function playSfx(name: Sfx) {
   }
 }
 
-/* 광고가 나오는 동안 앱 소리를 멈춰요 (앱인토스 광고 정책). 브리핑 플레이어가 자신을 등록해요. */
-const longAudio = new Set<HTMLAudioElement>();
-export function registerLongAudio(a: HTMLAudioElement) {
-  longAudio.add(a);
-  return () => longAudio.delete(a);
-}
-/** 재생 중이던 소리를 멈추고, 광고가 끝나면 부를 이어 재생 함수를 돌려줘요 */
+/** 광고가 나오는 동안 앱 소리를 멈춰요 (앱인토스 광고 정책). 효과음은 짧아서 이어 재생하지 않아요. */
 export function pauseAppAudio(): () => void {
-  const playing = [...longAudio, ...cache.values()].filter((a) => !a.paused);
-  playing.forEach((a) => a.pause());
-  return () => playing.filter((a) => longAudio.has(a)).forEach((a) => void a.play().catch(() => undefined));
+  [...cache.values()].filter((a) => !a.paused).forEach((a) => a.pause());
+  return () => undefined;
 }

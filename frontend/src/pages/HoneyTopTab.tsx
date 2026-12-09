@@ -9,7 +9,6 @@ import type { DealIndex } from '../lib/data';
 import { RewardedAd, logEvent } from '../lib/toss';
 import { useCartStore } from '../stores/useCartStore';
 import { playSfx } from '../lib/sound';
-import { BriefingPlayer } from '../components/BriefingPlayer';
 import { ProductArt } from '../components/ProductArt';
 import { Flame, Plus, Trophy } from 'lucide-react';
 import { cn } from '../lib/utils';
@@ -54,7 +53,6 @@ export function HoneyTopTab({ index }: { index: DealIndex }) {
 
   return (
     <section className="space-y-3 animate-fade-up">
-      <BriefingPlayer month={index.dataset.month} />
 
       <Card>
         <CardHeader className="flex-row items-center justify-between">
