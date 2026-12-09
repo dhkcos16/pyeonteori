@@ -2,13 +2,14 @@ import type { CategoryCode } from '../types/deal';
 
 /** 상품 일러스트 종류. 상품명에서 모양을 짐작해 고르고, 모르면 카테고리 기본 그림을 써요. */
 export type ProductKind =
-  | 'can' | 'bottle' | 'carton' | 'coffee' | 'smallBottle'
+  | 'can' | 'bottle' | 'water' | 'carton' | 'coffee' | 'smallBottle'
   | 'chips' | 'tube' | 'stickBox' | 'chocolate' | 'gummy'
   | 'iceBar' | 'iceCone' | 'iceCup' | 'iceSandwich'
   | 'cupNoodle' | 'riceBowl' | 'kimbap' | 'lunchbox' | 'sandwich'
   | 'wipes' | 'battery' | 'mask' | 'household';
 
 const RULES: [CategoryCode | '*', RegExp, ProductKind][] = [
+  ['drink', /삼다수|생수|백산수|아이시스|평창수|에비앙|(^|\s)물(\s|$)/, 'water'],
   ['drink', /커피|라떼|아메리카노|카페|콜드브루/, 'coffee'],
   ['drink', /우유|요구르트|요거트|두유|프로틴|초코에몽|딸기맛/, 'carton'],
   ['drink', /캔|에너지|몬스터|핫식스|레드불|(250|355)\s*ml/i, 'can'],

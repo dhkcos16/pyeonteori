@@ -100,7 +100,7 @@ npm run voice -- --dry              # 키 없이 대본만 확인
 
 ## 글꼴
 
-영문·숫자는 Geist, 한글은 Pretendard를 앱에 직접 넣었어요 (`frontend/src/assets/fonts/`, 둘 다 SIL OFL, 라이선스 파일 포함).
+영문·숫자는 Geist, 한글은 Pretendard를 앱에 직접 넣었어요 (`frontend/src/assets/fonts/`, 둘 다 SIL OFL, 라이선스는 frontend/public/licenses/).
 Pretendard는 KS X 1001 한글 2,350자 + 영문·자모·기호와 지금 데이터에 나오는 글자만 남긴 서브셋(약 440KB)이에요.
 제목·큰 숫자는 Paperlogy(OFL, 원본 `fonts-src/paperlogy/`)를 쓰고, 화면 문구 글자만 남긴 서브셋(굵기 2개, 각 22KB)이에요. 화면 문구를 바꾸면 `python tools/subset-fonts.py`로 다시 만드세요.
 새 상품명에 드문 글자가 생기면 그 글자만 시스템 글꼴로 보여요. 다시 만들려면 `pyftsubset`(fonttools)로 원본 PretendardVariable.woff2를 서브셋하세요.

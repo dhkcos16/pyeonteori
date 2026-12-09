@@ -5,7 +5,7 @@ describe('productKind', () => {
   it.each([
     ['몬스터 에너지 울트라 355ml', 'drink', 'can'],
     ['코카콜라 제로 500ml', 'drink', 'bottle'],
-    ['제주 삼다수 500ml', 'drink', 'bottle'],
+    ['제주 삼다수 500ml', 'drink', 'water'],
     ['빙그레 바나나맛우유 240ml', 'drink', 'carton'],
     ['셀렉스 프로핏 초코 프로틴 250ml', 'drink', 'carton'],
     ['스타벅스 카페라떼 270ml', 'drink', 'coffee'],
