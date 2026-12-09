@@ -3,23 +3,18 @@ import type { BrandCode, CategoryCode, PromoType } from '@shared/types/deal';
 import { matchSearch } from '@shared/utils/chosung';
 import { AdBanner } from '../components/AdBanner';
 import { DealCard } from '../components/DealCard';
+import { CATEGORY_ICON, NOTO_VIEWBOX } from '../components/noto-icons';
 import { logEvent } from '../lib/toss';
 import { BRAND_ORDER, BRAND_STYLE, CATEGORY_META } from '../lib/brand';
 import type { DealIndex } from '../lib/data';
 import { useCartStore } from '../stores/useCartStore';
-import { Heart, Search, SearchX, X } from 'lucide-react';
+import { ChevronDown, Heart, Search, SearchX, X } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { Input } from '../components/ui/input';
 
 type Sort = 'popular' | 'unit_asc' | 'discount_desc';
-const QUICK = [
-  { q: 'ㅋㄹ', label: 'ㅋㄹ (콜라)' },
-  { q: 'ㅁㅅㅌ', label: 'ㅁㅅㅌ (몬스터)' },
-  { q: '제로', label: '제로' },
-  { q: '프로틴', label: '프로틴' },
-];
 const CATEGORIES: CategoryCode[] = ['drink', 'snack', 'icecream', 'food', 'life'];
 
 export function HomeTab({ index, initialBrand = 'ALL' }: { index: DealIndex; initialBrand?: BrandCode | 'ALL' }) {
@@ -78,49 +73,51 @@ export function HomeTab({ index, initialBrand = 'ALL' }: { index: DealIndex; ini
             </Button>
           )}
         </div>
-        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
-          <span className="shrink-0 text-xs text-muted-foreground">인기</span>
-          {QUICK.map((c) => (
-            <Button key={c.q} variant="secondary" size="xs" onClick={() => setQuery(c.q)} className="h-6 rounded-full px-2.5 text-[11px] font-normal">{c.label}</Button>
-          ))}
-        </div>
       </div>
 
-      <div className="no-scrollbar flex gap-1.5 overflow-x-auto" role="group" aria-label="편의점">
-        <Chip active={brand === 'ALL'} onClick={() => setBrand('ALL')}>전체</Chip>
-        {BRAND_ORDER.map((b) => (
-          <Chip key={b} active={brand === b} onClick={() => setBrand(b)} dot={BRAND_STYLE[b].color}>{BRAND_STYLE[b].label}</Chip>
-        ))}
-      </div>
-
-      <div className="no-scrollbar flex gap-1.5 overflow-x-auto" role="group" aria-label="카테고리">
-        <Chip active={cat === 'ALL'} onClick={() => setCat('ALL')}>전체 품목</Chip>
-        {CATEGORIES.map((c) => (
-          <Chip key={c} active={cat === c} onClick={() => setCat(c)}>{CATEGORY_META[c].emoji} {CATEGORY_META[c].label}</Chip>
-        ))}
-        <Chip active={favOnly} onClick={() => setFavOnly((v) => !v)}><Heart className={cn('size-3', favOnly && 'fill-current')} />찜</Chip>
-      </div>
-
-      <div className="flex items-center justify-between gap-2">
-        <div className="inline-flex h-8 items-center rounded-lg bg-background p-[3px] shadow-xs ring-1 ring-border" role="group" aria-label="행사 종류">
-          {(['ALL', '1+1', '2+1'] as const).map((p) => (
-            <button key={p} aria-pressed={promo === p} onClick={() => setPromo(p)}
-              className={cn('h-full rounded-md px-3 text-xs font-medium tabular-nums transition-colors', promo === p ? 'bg-primary text-primary-foreground' : 'text-muted-foreground')}>
-              {p === 'ALL' ? '전체' : p}
+      <div className="flex rounded-xl bg-muted p-1" role="group" aria-label="편의점">
+        {(['ALL', ...BRAND_ORDER] as const).map((b) => {
+          const on = brand === b;
+          const label = b === 'ALL' ? '전체' : BRAND_STYLE[b].label;
+          return (
+            <button key={b} type="button" aria-pressed={on} aria-label={label} onClick={() => setBrand(b)}
+              className={cn('flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[9px] text-[13px] whitespace-nowrap transition-colors',
+                on ? 'bg-background font-bold text-foreground shadow-sm' : 'font-medium text-foreground/65')}>
+              {b !== 'ALL' && <span className="size-1.5 rounded-full" style={{ background: BRAND_STYLE[b].color }} aria-hidden />}
+              {label === '세븐일레븐' ? '세븐' : label}
             </button>
-          ))}
-        </div>
-        <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="정렬"
-          className="h-8 rounded-md border bg-background px-2.5 text-xs font-medium shadow-xs focus:outline-none">
-          <option value="popular">인기순</option>
-          <option value="unit_asc">개당 최저가순</option>
-          <option value="discount_desc">할인율순</option>
-        </select>
+          );
+        })}
       </div>
 
-      <div className="flex items-center justify-between px-0.5 pt-1">
-        <span className="text-[13px] font-medium">행사 상품 <span className="tabular-nums">{list.length}</span>개</span>
-        <span className="text-xs text-muted-foreground">개당 실질가 자동 계산</span>
+      <div className="grid grid-cols-6 gap-1" role="group" aria-label="품목">
+        {(['ALL', ...CATEGORIES] as const).map((c) => {
+          const on = cat === c;
+          return (
+            <button key={c} type="button" aria-pressed={on} onClick={() => setCat(c)}
+              className={cn('flex flex-col items-center gap-1.5 text-[11px]', on ? 'font-bold text-foreground' : 'font-medium text-foreground/65')}>
+              <span className={cn('flex size-[50px] items-center justify-center rounded-2xl bg-background transition-shadow',
+                on ? 'ring-2 ring-primary' : 'ring-1 ring-border')}>
+                <svg viewBox={NOTO_VIEWBOX} className="size-7" aria-hidden dangerouslySetInnerHTML={{ __html: CATEGORY_ICON[c] }} />
+              </span>
+              {c === 'ALL' ? '전체' : CATEGORY_META[c].label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="flex items-center justify-between gap-2 px-0.5 pt-1">
+        <span className="text-[13px] font-medium">행사 상품 <b className="tabular-nums">{list.length}</b>개</span>
+        <div className="flex items-center gap-3">
+          <TextSelect label="행사 종류" value={promo} onChange={(v) => setPromo(v as PromoType | 'ALL')}
+            options={[['ALL', '1+1·2+1'], ['1+1', '1+1만'], ['2+1', '2+1만']]} />
+          <TextSelect label="정렬" value={sort} onChange={(v) => setSort(v as Sort)}
+            options={[['popular', '인기순'], ['unit_asc', '개당 최저가순'], ['discount_desc', '할인율순']]} />
+          <button type="button" aria-pressed={favOnly} aria-label="찜한 상품만" onClick={() => setFavOnly((v) => !v)}
+            className={cn('-m-1 p-1', favOnly ? 'text-rose-500' : 'text-muted-foreground')}>
+            <Heart className={cn('size-[18px]', favOnly && 'fill-current')} />
+          </button>
+        </div>
       </div>
 
       {list.length === 0 ? (
@@ -141,18 +138,15 @@ export function HomeTab({ index, initialBrand = 'ALL' }: { index: DealIndex; ini
   );
 }
 
-function Chip({ active, onClick, children, dot }: { active: boolean; onClick: () => void; children: React.ReactNode; dot?: string }) {
+/** 글자처럼 보이는 작은 드롭다운 (네이티브 select라 휴대폰 기본 선택창이 떠요) */
+function TextSelect({ label, value, options, onChange }: { label: string; value: string; options: [string, string][]; onChange: (v: string) => void }) {
   return (
-    <button
-      aria-pressed={active}
-      onClick={onClick}
-      className={cn(
-        'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-colors',
-        active ? 'border-primary bg-primary text-primary-foreground' : 'bg-background text-foreground/80 shadow-xs',
-      )}
-    >
-      {dot && <span className="size-1.5 rounded-full" style={{ background: dot }} aria-hidden />}
-      {children}
-    </button>
+    <span className="relative inline-flex items-center gap-0.5 text-[13px] font-medium">
+      {options.find(([v]) => v === value)?.[1]}
+      <ChevronDown className="size-3.5 text-muted-foreground" aria-hidden />
+      <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} className="absolute inset-0 cursor-pointer opacity-0">
+        {options.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+      </select>
+    </span>
   );
 }
