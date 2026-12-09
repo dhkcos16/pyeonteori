@@ -58,10 +58,10 @@ export function BriefingPlayer({ month }: { month: string }) {
           {playing ? <Pause className="fill-current" /> : <Play className="ml-0.5 fill-current" />}
         </Button>
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1.5 text-sm font-semibold">
+          <p className="flex items-center gap-1.5 font-display text-[15px] font-bold tracking-tight">
             <Headphones className="size-4 text-muted-foreground" />
             {Number(month.slice(5))}월 꿀템 음성 브리핑
-            {duration > 0 && <span className="text-xs font-normal text-muted-foreground tabular-nums">{mmss(duration)}</span>}
+            {duration > 0 && <span className="font-sans text-xs font-normal text-muted-foreground tabular-nums">{mmss(duration)}</span>}
           </p>
           <div className="mt-2 h-1 overflow-hidden rounded-full bg-muted">
             <div className="h-full rounded-full bg-primary transition-[width] duration-200" style={{ width: `${Math.round(progress * 100)}%` }} />

@@ -44,8 +44,8 @@ export function ReceiptModal({ month, totals, membership, brands, onClose }: Pro
         <SheetTitle className="sr-only">절약 영수증</SheetTitle>
         <div className="mx-auto w-full max-w-[320px] rounded-xl border bg-card px-5 pt-6 pb-5 shadow-xs">
           <p className="text-center font-mono text-[10px] tracking-[0.2em] text-muted-foreground">PYEONTEORI RECEIPT</p>
-          <p className="mt-2 text-center text-sm font-medium">오늘 아낀 금액</p>
-          <p className="mt-1 text-center text-4xl font-semibold tracking-tight text-save tabular-nums">{won(totals.totalSaved)}</p>
+          <p className="mt-2 text-center font-display text-[15px] font-bold">오늘 아낀 금액</p>
+          <p className="mt-1 text-center font-display text-4xl font-extrabold tracking-tight text-save tabular-nums">{won(totals.totalSaved)}</p>
           <SheetDescription className="mt-1 text-center text-xs">정상가 대비 {totals.saveRate}% 절약</SheetDescription>
           <Separator className="my-4 bg-transparent border-t border-dashed" />
           <dl className="space-y-1.5 font-mono text-xs text-muted-foreground">

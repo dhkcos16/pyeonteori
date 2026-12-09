@@ -87,7 +87,7 @@ export function HoneyTopTab({ index }: { index: DealIndex }) {
       </Card>
 
       <div className="px-0.5 pt-2">
-        <p className="flex items-center gap-1.5 text-sm font-semibold"><Trophy className="size-4" />같은 상품, 어디가 제일 쌀까?</p>
+        <p className="flex items-center gap-1.5 font-display text-[15px] font-bold tracking-tight"><Trophy className="size-4" />같은 상품, 어디가 제일 쌀까?</p>
         <p className="mt-0.5 text-xs text-muted-foreground">여러 편의점에서 동시에 행사 중인 상품의 개당 실질가를 비교해요</p>
       </div>
 
@@ -101,7 +101,7 @@ export function HoneyTopTab({ index }: { index: DealIndex }) {
         return (
           <Card key={best.normalizedKey}>
             <CardHeader className="flex-row items-start justify-between gap-2">
-              <CardTitle className="text-sm">{best.name}</CardTitle>
+              <CardTitle className="font-sans text-sm font-semibold tracking-normal">{best.name}</CardTitle>
               {diff > 0 ? (
                 <Badge variant="save">{BRAND_STYLE[best.brand].label} 개당 -{won(diff)}</Badge>
               ) : (

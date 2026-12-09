@@ -112,11 +112,11 @@ export function CartSheet({ index, onBrowse }: { index: DealIndex; onBrowse: () 
               <div className="flex items-end justify-between">
                 <div>
                   <p className="text-xs text-muted-foreground">최종 예상 결제액</p>
-                  <p className="text-2xl font-semibold tracking-tight tabular-nums">{won(totals.finalPay)}</p>
+                  <p className="font-display text-2xl font-extrabold tracking-tight tabular-nums">{won(totals.finalPay)}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-xs text-muted-foreground">총 절약</p>
-                  <p className="text-base font-semibold text-save tabular-nums">{won(totals.totalSaved)}</p>
+                  <p className="font-display text-lg font-extrabold text-save tabular-nums">{won(totals.totalSaved)}</p>
                 </div>
               </div>
               <p className="text-[11px] leading-relaxed text-muted-foreground">

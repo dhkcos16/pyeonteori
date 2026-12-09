@@ -89,8 +89,8 @@ function Main({ index }: { index: DealIndex }) {
             ) : (
               <div className="flex size-7 items-center justify-center rounded-md bg-primary text-[11px] font-bold text-primary-foreground">1+</div>
             )}
-            <h1 className="text-base font-semibold tracking-tight">
-              {cartOpen ? '장바구니' : <>편털이 <span className="ml-0.5 text-xs font-normal text-muted-foreground">{month}월 행사</span></>}
+            <h1 className="font-display text-[17px] font-extrabold tracking-tight">
+              {cartOpen ? '장바구니' : <>편털이 <span className="ml-0.5 font-sans text-xs font-normal tracking-normal text-muted-foreground">{month}월 행사</span></>}
             </h1>
           </div>
           {!cartOpen && (
