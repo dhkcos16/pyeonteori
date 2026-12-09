@@ -8,6 +8,7 @@ import { Button } from '@toss/tds-mobile';
 import { buildShareDeepLink, haptic, logEvent, shareMessage } from '../lib/toss';
 import type { MembershipType } from '@shared/types/deal';
 import { toast } from './Toast';
+import { playSfx } from '../lib/sound';
 
 interface Props {
   month: string;
@@ -37,6 +38,7 @@ export function ReceiptModal({ month, totals, membership, brands, onClose }: Pro
     setSharing(false);
     if (r === 'failed') return;
     haptic('success');
+    playSfx('coin');
     logEvent('receipt_shared', { method: r, saved: totals.totalSaved, items: totals.totalQuantity });
     toast(r === 'copied' ? '영수증과 링크를 복사했어요' : '공유했어요');
   };

@@ -12,6 +12,7 @@ import { NearbyTab } from './pages/NearbyTab';
 import { nearbyEnabled } from './lib/nearby';
 import type { BrandCode } from '@shared/types/deal';
 import { useCartStore } from './stores/useCartStore';
+import { setSoundOn, useSoundOn } from './lib/sound';
 
 type Tab = 'home' | 'honey' | 'nearby';
 
@@ -51,6 +52,7 @@ function Main({ index }: { index: DealIndex }) {
   const tabs: [Tab, string][] = [['home', '행사 찾기'], ['honey', '꿀템 · 비교'], ...(nearbyEnabled() ? [['nearby', '내 주변'] as [Tab, string]] : [])];
   const { totals } = useCartTotals(index);
   const month = Number(index.dataset.month.slice(5));
+  const sound = useSoundOn();
 
   useEffect(() => {
     useCartStore.getState().syncMonth(index.dataset.month, new Set(index.byId.keys()));
@@ -91,10 +93,16 @@ function Main({ index }: { index: DealIndex }) {
             </h1>
           </div>
           {!cartOpen && (
+            <div className="flex items-center gap-1.5">
+            <button onClick={() => setSoundOn(!sound)} aria-label={sound ? '효과음 끄기' : '효과음 켜기'} aria-pressed={sound}
+              className="flex h-8 w-8 items-center justify-center rounded-full text-[15px] active:bg-grey-100">
+              {sound ? '🔊' : '🔇'}
+            </button>
             <button onClick={openCart} className="flex items-center gap-1.5 rounded-full bg-toss-blue-light px-3 py-1.5 text-xs font-bold text-toss-blue-dark">
               🛒 장바구니 {totals.totalSets}
               {totals.totalSaved > 0 && <span className="text-emerald-600">{won(totals.totalSaved)} 아낌</span>}
             </button>
+            </div>
           )}
         </div>
         {!cartOpen && (

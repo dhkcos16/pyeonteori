@@ -79,3 +79,21 @@ npm run deploy     # 콘솔 업로드 (API 키 필요, 사용자 PC에서)
 - 실데이터 수집기 (편의점별 행사 페이지 → `RawDeal[]`), 이용약관·출처 표기 검토
 - CDN 업로드 (`.github/workflows/deals-data.yml` 마지막 단계 주석 해제 + 시크릿)
 - 번들 크기: TDS·SDK 포함 약 1.2MB(gzip 390KB). 필요하면 코드 분할
+
+## 소리 (ElevenLabs)
+
+효과음(담기·영수증·절약)과 매달 꿀템 음성 브리핑은 ElevenLabs로 **미리 만들어** 앱에 넣어요. 사용자가 들을 때는 API를 부르지 않아요.
+키는 환경변수로만 쓰고 파일·커밋에 넣지 않아요. 클라우드에서는 ElevenLabs에 접속이 안 돼서 PC에서 실행해요.
+
+```powershell
+$env:ELEVENLABS_API_KEY = "키"      # PowerShell (이 창에서만 유효)
+npm run voice -- --sfx              # 효과음 3개 → frontend/public/sounds/ (한 번만)
+npm run data -- 2026-12             # 이번 달 데이터
+npm run voice -- 2026-12            # 브리핑 → frontend/public/audio/ + data/briefing-latest.json
+npm run voice -- --dry              # 키 없이 대본만 확인
+```
+
+- 보이스는 기본(프리메이드) 보이스만 써요. 실존 인물·성우 목소리 복제는 쓰지 않아요. `ELEVENLABS_VOICE_ID`로 바꿀 수 있어요.
+- 소리는 버튼을 눌렀을 때만 나와요. 헤더의 🔊 버튼으로 효과음을 끌 수 있어요.
+- 브리핑 음성은 데이터 달과 맞을 때만 꿀템 탭에 보여요. 매달 데이터를 바꾸면 브리핑도 다시 만들어 주세요.
+- 소리 파일이 없으면 효과음은 조용히 넘어가고 브리핑 카드는 숨겨져요.

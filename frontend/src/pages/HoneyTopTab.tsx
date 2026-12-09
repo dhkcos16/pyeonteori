@@ -9,6 +9,8 @@ import { config } from '../lib/config';
 import type { DealIndex } from '../lib/data';
 import { RewardedAd, logEvent } from '../lib/toss';
 import { useCartStore } from '../stores/useCartStore';
+import { playSfx } from '../lib/sound';
+import { BriefingPlayer } from '../components/BriefingPlayer';
 
 export function HoneyTopTab({ index }: { index: DealIndex }) {
   const add = useCartStore((s) => s.add);
@@ -27,7 +29,7 @@ export function HoneyTopTab({ index }: { index: DealIndex }) {
   const locked = config.ENABLE_IN_APP_ADS && !unlocked;
   const visible = locked ? honey.slice(0, config.HONEY_FREE_COUNT) : honey;
 
-  const addOne = (id: string) => { add(id, 1); logEvent('cart_add', { id, from: 'honey' }); toast('장바구니에 담았어요'); };
+  const addOne = (id: string) => { add(id, 1); playSfx('add'); logEvent('cart_add', { id, from: 'honey' }); toast('장바구니에 담았어요'); };
   const ad = useRef<RewardedAd | null>(null);
   useEffect(() => {
     if (!config.ENABLE_IN_APP_ADS) return;
@@ -47,6 +49,7 @@ export function HoneyTopTab({ index }: { index: DealIndex }) {
 
   return (
     <section className="space-y-4 animate-fade-up">
+      <BriefingPlayer month={index.dataset.month} />
       <div className="rounded-2xl bg-gradient-to-r from-toss-blue-light to-indigo-50 p-4">
         <p className="text-[13px] font-extrabold text-toss-blue-dark">🏆 같은 상품, 어디가 제일 쌀까?</p>
         <p className="mt-0.5 text-[12px] text-grey-700">CU·GS25·세븐일레븐·이마트24에서 동시에 행사 중인 상품의 개당 실질가를 비교해요</p>

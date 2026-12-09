@@ -12,7 +12,8 @@
     "deploy": "ait deploy",
     "preview": "vite preview --config frontend/vite.config.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "voice": "tsx data-pipeline/scripts/voice.ts"
   },
   "dependencies": {
     "@apps-in-toss/web-framework": "^3.12.0",

@@ -9,6 +9,7 @@ import { BRAND_STYLE } from '../lib/brand';
 import type { DealIndex } from '../lib/data';
 import { fetchNearby, groupByBrand } from '../lib/nearby';
 import { getMyLocation, haptic, logEvent, openExternal } from '../lib/toss';
+import { playSfx } from '../lib/sound';
 import { useCartStore } from '../stores/useCartStore';
 
 type State =
@@ -136,7 +137,7 @@ export function NearbyTab({ index, onBrowseBrand }: { index: DealIndex; onBrowse
                               </p>
                             </div>
                             <button
-                              onClick={() => { add(d.id, 1); haptic('tickWeak'); logEvent('cart_add', { id: d.id, from: 'nearby' }); toast('장바구니에 담았어요'); }}
+                              onClick={() => { add(d.id, 1); haptic('tickWeak'); playSfx('add'); logEvent('cart_add', { id: d.id, from: 'nearby' }); toast('장바구니에 담았어요'); }}
                               className="shrink-0 rounded-lg bg-grey-100 px-2.5 py-1.5 text-[11px] font-bold"
                             >
                               + 담기

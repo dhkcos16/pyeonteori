@@ -6,6 +6,7 @@ import { AdBanner } from '../components/AdBanner';
 import { BrandBadge } from '../components/Badges';
 import { QtyControl } from '../components/QtyControl';
 import { ReceiptModal } from '../components/ReceiptModal';
+import { playSfx } from '../lib/sound';
 import { BRAND_ORDER, BRAND_STYLE, MEMBERSHIP_LABEL } from '../lib/brand';
 import type { DealIndex } from '../lib/data';
 import { useCartTotals } from '../lib/useCartTotals';
@@ -106,7 +107,7 @@ export function CartSheet({ index, onBrowse }: { index: DealIndex; onBrowse: () 
             <p className="text-[10px] leading-relaxed text-grey-500">
               ※ 통신사 할인은 예상치예요. 실제 할인은 편의점·멤버십 등급·행사 상품 중복 적용 여부에 따라 다르거나 적용되지 않을 수 있어요.
             </p>
-            <button onClick={() => setReceiptOpen(true)} className="w-full rounded-2xl bg-toss-blue py-3.5 text-[14px] font-bold text-white active:bg-toss-blue-dark">
+            <button onClick={() => { playSfx('receipt'); setReceiptOpen(true); }} className="w-full rounded-2xl bg-toss-blue py-3.5 text-[14px] font-bold text-white active:bg-toss-blue-dark">
               🧾 오늘 아낀 금액 영수증 공유하기
             </button>
           </div>

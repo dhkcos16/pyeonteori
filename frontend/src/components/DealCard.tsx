@@ -3,6 +3,7 @@ import type { DealItem } from '@shared/types/deal';
 import { won } from '@shared/utils/format';
 import type { BestPriceInfo } from '@shared/utils/price-calc';
 import { haptic, logEvent } from '../lib/toss';
+import { playSfx } from '../lib/sound';
 import { CATEGORY_META } from '../lib/brand';
 import { useCartStore } from '../stores/useCartStore';
 import { BrandBadge, PromoBadge } from './Badges';
@@ -51,7 +52,7 @@ export const DealCard = memo(function DealCard({ deal, best }: { deal: DealItem;
           <QtyControl value={sets} onDec={() => add(deal.id, -1)} onInc={() => add(deal.id, 1)} />
         ) : (
           <button
-            onClick={() => { add(deal.id, 1); haptic('tickWeak'); logEvent('cart_add', { id: deal.id, brand: deal.brand }); toast('장바구니에 1세트 담았어요'); }}
+            onClick={() => { add(deal.id, 1); haptic('tickWeak'); playSfx('add'); logEvent('cart_add', { id: deal.id, brand: deal.brand }); toast('장바구니에 1세트 담았어요'); }}
             className="rounded-xl bg-grey-100 px-3 py-2 text-[12px] font-bold active:bg-grey-200"
           >
             + 담기
