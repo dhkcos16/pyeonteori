@@ -107,7 +107,7 @@ export async function handle(req: Request, env: Env, fetcher: typeof fetch = fet
     stores = (await hit.json()) as NearbyStore[];
   } else {
     try {
-      stores = await searchKakao(rlat, rlng, env.KAKAO_REST_API_KEY, fetcher);
+      stores = await searchKakao(rlat, rlng, env.KAKAO_REST_API_KEY.trim(), fetcher);
     } catch {
       return json({ error: 'upstream' }, 502, h);
     }

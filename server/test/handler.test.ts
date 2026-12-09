@@ -43,6 +43,12 @@ describe('/nearby', () => {
     expect(url).toContain('x=127.04');
     expect((init.headers as Record<string, string>).Authorization).toBe('KakaoAK k');
   });
+  it('키 앞뒤 공백·줄바꿈은 지워서 보냄', async () => {
+    const fetcher = vi.fn(async () => kakao([]));
+    await handle(req('/nearby?lat=37.5&lng=127'), { ...env, KAKAO_REST_API_KEY: 'k\r\n' }, fetcher as unknown as typeof fetch);
+    const [, init] = fetcher.mock.calls[0] as unknown as [string, RequestInit];
+    expect((init.headers as Record<string, string>).Authorization).toBe('KakaoAK k');
+  });
   it('다음 페이지가 있으면 한 번 더 (최대 2페이지)', async () => {
     const fetcher = vi.fn()
       .mockResolvedValueOnce(kakao([{ id: '1', place_name: 'CU a', distance: '10' }], false))
