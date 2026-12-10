@@ -13,7 +13,7 @@ export function BottomNav({ items, active, onSelect }: { items: NavItem[]; activ
   return (
     <nav
       aria-label="메뉴"
-      className="fixed bottom-0 left-1/2 z-40 w-full max-w-[480px] -translate-x-1/2 px-5 pb-[max(14px,env(safe-area-inset-bottom))]"
+      className="fixed bottom-0 left-1/2 z-40 w-full max-w-[480px] -translate-x-1/2 px-5 pb-[var(--nav-pad)]"
     >
       <div className="flex items-center gap-1 rounded-full border bg-card/95 p-1.5 shadow-[0_8px_30px_rgba(0,0,0,0.12)] backdrop-blur">
         {items.map(({ key, label, icon: Icon, badge }) => {
