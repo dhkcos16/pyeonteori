@@ -13,7 +13,7 @@ import { nearbyEnabled } from './lib/nearby';
 import type { BrandCode } from '@shared/types/deal';
 import { useCartStore } from './stores/useCartStore';
 import { setSoundOn, useSoundOn } from './lib/sound';
-import { ChevronLeft, Flame, House, MapPin, ShoppingCart, Volume2, VolumeX } from 'lucide-react';
+import { Flame, House, MapPin, ShoppingCart, Volume2, VolumeX } from 'lucide-react';
 import { Button } from './components/ui/button';
 
 type Tab = 'home' | 'honey' | 'nearby';
@@ -85,34 +85,26 @@ function Main({ index }: { index: DealIndex }) {
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-border/60 bg-card/90 backdrop-blur">
-        <div className="flex h-14 items-center justify-between px-4">
-          <div className="flex items-center gap-2">
-            {cartOpen ? (
-              <Button variant="ghost" size="icon-sm" onClick={closeCart} aria-label="뒤로가기" className="-ml-2"><ChevronLeft className="size-5" /></Button>
-            ) : (
-              <div className="flex size-7 items-center justify-center rounded-lg bg-sale text-[11px] font-extrabold text-white">1+</div>
-            )}
-            <h1 className="font-display text-[17px] font-extrabold tracking-tight">
-              {cartOpen ? '장바구니' : <>편털이 <span className="ml-0.5 font-sans text-xs font-normal tracking-normal text-muted-foreground">{month}월 행사</span></>}
-            </h1>
-          </div>
-          {!cartOpen && (
-            <div className="flex items-center gap-1">
-              {totals.totalSaved > 0 && (
-                <button type="button" onClick={openCart} className="rounded-full bg-sale-soft px-2.5 py-1 text-xs font-bold text-sale-strong tabular-nums">
-                  {won(totals.totalSaved)} 아끼는 중
-                </button>
-              )}
-              <Button variant="ghost" size="icon-sm" onClick={() => setSoundOn(!sound)} aria-label={sound ? '효과음 끄기' : '효과음 켜기'} aria-pressed={sound} className="text-muted-foreground">
-                {sound ? <Volume2 /> : <VolumeX />}
-              </Button>
-            </div>
-          )}
-        </div>
-      </header>
 
       <main className="flex-1 bg-card px-4 pt-4 pb-32">
+        {/* 토스 내비게이션 바가 제목·뒤로가기를 맡아요. 앱 자체 헤더·뒤로가기 버튼은 두지 않아요(검수 기준). */}
+        <div className="mb-3 flex min-h-8 items-center justify-between gap-2">
+          {cartOpen ? (
+            <h2 className="font-display text-lg font-extrabold">장바구니</h2>
+          ) : (
+            <span className="text-xs text-muted-foreground">{month}월 행사 · 개당 실질가 비교</span>
+          )}
+          <div className="flex items-center gap-1">
+            {!cartOpen && totals.totalSaved > 0 && (
+              <button type="button" onClick={openCart} className="rounded-full bg-sale-soft px-2.5 py-1 text-xs font-bold text-sale-strong tabular-nums">
+                {won(totals.totalSaved)} 아끼는 중
+              </button>
+            )}
+            <Button variant="ghost" size="icon-sm" onClick={() => setSoundOn(!sound)} aria-label={sound ? '효과음 끄기' : '효과음 켜기'} aria-pressed={sound} className="text-muted-foreground">
+              {sound ? <Volume2 /> : <VolumeX />}
+            </Button>
+          </div>
+        </div>
         {cartOpen ? (
           <CartSheet index={index} onBrowse={closeCart} />
         ) : tab === 'home' ? (
