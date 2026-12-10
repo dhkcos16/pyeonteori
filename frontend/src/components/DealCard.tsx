@@ -48,7 +48,7 @@ export const DealCard = memo(function DealCard({ deal, best }: { deal: DealItem;
         <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
           <span className="size-1.5 rounded-full" style={{ background: brand.color }} aria-hidden />{brand.label}
         </p>
-        <p className="mt-0.5 line-clamp-2 min-h-[2.6em] text-sm leading-[1.3] font-medium">{deal.name}</p>
+        <p className="mt-0.5 line-clamp-2 text-sm leading-[1.3] font-medium">{deal.name}</p>
         <p className="mt-1 flex items-baseline gap-1 tabular-nums">
           <b className="text-[16px] text-sale">{deal.discountRate}%</b>
           <b className="text-[16px]">{won(deal.unitPrice)}</b>
