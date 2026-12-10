@@ -3,7 +3,7 @@ import type { BrandCode, CategoryCode, PromoType } from '@shared/types/deal';
 import { matchSearch } from '@shared/utils/chosung';
 import { AdBanner } from '../components/AdBanner';
 import { DealCard } from '../components/DealCard';
-import { CATEGORY_ICON, NOTO_VIEWBOX } from '../components/noto-icons';
+import { CATEGORY_ICON, HERO_ICON, NOTO_VIEWBOX } from '../components/noto-icons';
 import { logEvent } from '../lib/toss';
 import { BRAND_ORDER, BRAND_STYLE, CATEGORY_META } from '../lib/brand';
 import type { DealIndex } from '../lib/data';
@@ -54,6 +54,14 @@ export function HomeTab({ index, initialBrand = 'ALL' }: { index: DealIndex; ini
 
   return (
     <section className="space-y-3 animate-fade-up">
+      <div className="relative flex items-center gap-2 overflow-hidden rounded-[18px] bg-gradient-to-r from-[#ff6a3d] to-[#ff2d6f] p-[18px] text-white">
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-semibold text-white/85">{Number(index.dataset.month.slice(5))}월 편의점 행사</p>
+          <p className="mt-1 font-display text-[22px] leading-tight font-extrabold">반값 1+1 대전 🔥</p>
+          <p className="mt-1 text-xs text-white/85">{BRAND_ORDER.length}개 편의점 · {index.dataset.totalCount}개 상품 개당 가격 비교</p>
+        </div>
+        <svg viewBox={NOTO_VIEWBOX} className="size-16 shrink-0" aria-hidden dangerouslySetInnerHTML={{ __html: HERO_ICON }} />
+      </div>
       <div className="space-y-2">
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
@@ -82,7 +90,7 @@ export function HomeTab({ index, initialBrand = 'ALL' }: { index: DealIndex; ini
           return (
             <button key={b} type="button" aria-pressed={on} aria-label={label} onClick={() => setBrand(b)}
               className={cn('flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[9px] text-[13px] whitespace-nowrap transition-colors',
-                on ? 'bg-background font-bold text-foreground shadow-sm' : 'font-medium text-foreground/65')}>
+                on ? 'bg-card font-bold text-foreground shadow-sm' : 'font-medium text-foreground/65')}>
               {b !== 'ALL' && <span className="size-1.5 rounded-full" style={{ background: BRAND_STYLE[b].color }} aria-hidden />}
               {label === '세븐일레븐' ? '세븐' : label}
             </button>
@@ -95,9 +103,9 @@ export function HomeTab({ index, initialBrand = 'ALL' }: { index: DealIndex; ini
           const on = cat === c;
           return (
             <button key={c} type="button" aria-pressed={on} onClick={() => setCat(c)}
-              className={cn('flex flex-col items-center gap-1.5 text-[11px]', on ? 'font-bold text-foreground' : 'font-medium text-foreground/65')}>
-              <span className={cn('flex size-[50px] items-center justify-center rounded-2xl bg-background transition-shadow',
-                on ? 'ring-2 ring-primary' : 'ring-1 ring-border')}>
+              className={cn('flex flex-col items-center gap-1.5 text-[11px]', on ? 'font-bold text-sale-strong' : 'font-medium text-foreground/65')}>
+              <span className={cn('flex size-[50px] items-center justify-center rounded-2xl transition-colors',
+                on ? 'bg-sale-soft ring-2 ring-sale ring-inset' : 'bg-muted')}>
                 <svg viewBox={NOTO_VIEWBOX} className="size-7" aria-hidden dangerouslySetInnerHTML={{ __html: CATEGORY_ICON[c] }} />
               </span>
               {c === 'ALL' ? '전체' : CATEGORY_META[c].label}
@@ -128,7 +136,7 @@ export function HomeTab({ index, initialBrand = 'ALL' }: { index: DealIndex; ini
           <Button variant="outline" size="sm" onClick={resetFilters} className="mt-2">필터 초기화</Button>
         </Card>
       ) : (
-        <div className="space-y-2">
+        <div className="grid grid-cols-2 gap-x-2.5 gap-y-4">
           {list.map((d) => <DealCard key={d.id} deal={d} best={index.best.get(d.id)} />)}
         </div>
       )}

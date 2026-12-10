@@ -21,7 +21,7 @@ type Tab = 'home' | 'honey' | 'nearby';
 export default function App() {
   const state = useDeals();
   return (
-    <div className="relative mx-auto flex min-h-dvh max-w-[480px] flex-col bg-background">
+    <div className="relative mx-auto flex min-h-dvh max-w-[480px] flex-col bg-card">
       {state.status === 'ready' ? (
         <Main index={state.index} />
       ) : (
@@ -85,13 +85,13 @@ function Main({ index }: { index: DealIndex }) {
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-border/60 bg-card/90 backdrop-blur">
         <div className="flex h-14 items-center justify-between px-4">
           <div className="flex items-center gap-2">
             {cartOpen ? (
               <Button variant="ghost" size="icon-sm" onClick={closeCart} aria-label="뒤로가기" className="-ml-2"><ChevronLeft className="size-5" /></Button>
             ) : (
-              <div className="flex size-7 items-center justify-center rounded-md bg-primary text-[11px] font-bold text-primary-foreground">1+</div>
+              <div className="flex size-7 items-center justify-center rounded-lg bg-sale text-[11px] font-extrabold text-white">1+</div>
             )}
             <h1 className="font-display text-[17px] font-extrabold tracking-tight">
               {cartOpen ? '장바구니' : <>편털이 <span className="ml-0.5 font-sans text-xs font-normal tracking-normal text-muted-foreground">{month}월 행사</span></>}
@@ -100,7 +100,7 @@ function Main({ index }: { index: DealIndex }) {
           {!cartOpen && (
             <div className="flex items-center gap-1">
               {totals.totalSaved > 0 && (
-                <button type="button" onClick={openCart} className="rounded-full bg-save-soft px-2.5 py-1 text-xs font-semibold text-save tabular-nums">
+                <button type="button" onClick={openCart} className="rounded-full bg-sale-soft px-2.5 py-1 text-xs font-bold text-sale-strong tabular-nums">
                   {won(totals.totalSaved)} 아끼는 중
                 </button>
               )}
@@ -112,7 +112,7 @@ function Main({ index }: { index: DealIndex }) {
         </div>
       </header>
 
-      <main className="flex-1 bg-muted/40 px-4 pt-4 pb-32">
+      <main className="flex-1 bg-card px-4 pt-4 pb-32">
         {cartOpen ? (
           <CartSheet index={index} onBrowse={closeCart} />
         ) : tab === 'home' ? (

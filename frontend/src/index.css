@@ -58,6 +58,10 @@
   /* 절약 금액 강조색 */
   --save: oklch(0.596 0.145 163.225);
   --save-soft: oklch(0.979 0.021 166.113);
+  /* 할인·행사 강조색 (세일 레드) */
+  --sale: #ff3b30;
+  --sale-strong: #e5281c;
+  --sale-soft: #fff0ee;
 }
 
 @theme inline {
@@ -85,6 +89,9 @@
   --color-ring: var(--ring);
   --color-save: var(--save);
   --color-save-soft: var(--save-soft);
+  --color-sale: var(--sale);
+  --color-sale-strong: var(--sale-strong);
+  --color-sale-soft: var(--sale-soft);
   --font-sans: 'Geist', 'Pretendard Variable', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   --font-display: 'Paperlogy', 'Pretendard Variable', 'Geist', sans-serif;
   --font-mono: 'Geist', 'Pretendard Variable', ui-monospace, monospace;
@@ -92,7 +99,7 @@
 
 @layer base {
   * { border-color: var(--color-border); -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; background: var(--color-muted); color: var(--color-foreground); }
+  html, body { margin: 0; background: var(--color-card); color: var(--color-foreground); }
   body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; letter-spacing: -0.01em; }
 }
 

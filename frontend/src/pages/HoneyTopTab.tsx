@@ -64,7 +64,7 @@ export function HoneyTopTab({ index }: { index: DealIndex }) {
             {visible.map((d, i) => (
               <li key={d.id} className="flex items-center justify-between gap-3 border-b py-3 last:border-0">
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold tabular-nums', i < 3 ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground')}>{i + 1}</span>
+                  <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold tabular-nums', i < 3 ? 'bg-sale text-white' : 'bg-muted text-muted-foreground')}>{i + 1}</span>
                   <ProductArt name={d.name} category={d.category} className="size-10" />
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{d.name}</p>
