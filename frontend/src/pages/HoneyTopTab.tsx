@@ -10,7 +10,7 @@ import { RewardedAd, logEvent } from '../lib/toss';
 import { useCartStore } from '../stores/useCartStore';
 import { playSfx } from '../lib/sound';
 import { ProductArt } from '../components/ProductArt';
-import { Flame, Plus, Trophy } from 'lucide-react';
+import { Flame, Gift, Plus, Trophy } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
@@ -78,10 +78,33 @@ export function HoneyTopTab({ index }: { index: DealIndex }) {
               </li>
             ))}
           </ol>
-          {locked && (
-            <Button variant="secondary" className="mt-3 w-full" disabled={busy} onClick={unlock}>
-              광고 보고 숨은 1+1 꿀템 전체 보기
-            </Button>
+          {locked && honey.length > visible.length && (
+            <div className="mt-1">
+              {/* 다음 순위 미리보기: 이름은 흐리게, 몇 개 더 있는지 보여줘요 */}
+              <div className="pointer-events-none relative select-none" aria-hidden>
+                {honey.slice(visible.length, visible.length + 2).map((d, i) => (
+                  <div key={d.id} className="flex items-center gap-3 border-b py-3 opacity-70 last:border-0">
+                    <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted text-xs font-semibold text-muted-foreground tabular-nums">{visible.length + i + 1}</span>
+                    <ProductArt name={d.name} category={d.category} className="size-10 blur-[3px]" />
+                    <div className="min-w-0 flex-1 blur-[5px]">
+                      <p className="truncate text-sm font-medium">{d.name}</p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">개당 {won(d.unitPrice)}</p>
+                    </div>
+                  </div>
+                ))}
+                <div className="absolute inset-0 bg-gradient-to-b from-card/0 via-card/40 to-card" />
+              </div>
+              <button type="button" disabled={busy} onClick={unlock}
+                className="group relative mt-1 flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-[#ff6a3d] via-[#ff3b30] to-[#ff2d6f] px-4 py-3.5 text-white animate-breathe active:scale-[0.98] disabled:opacity-70">
+                <span className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/45 to-transparent animate-shine" aria-hidden />
+                <Gift className="size-5 shrink-0 animate-wiggle" aria-hidden />
+                <span className="text-[15px] font-bold">
+                  {busy ? '광고 불러오는 중…' : <>숨은 꿀템 <span className="tabular-nums">{honey.length - visible.length}</span>개 더 보기</>}
+                </span>
+                <span className="rounded-md bg-white/25 px-1.5 py-0.5 text-[10px] font-bold">광고</span>
+              </button>
+              <p className="mt-1.5 text-center text-[11px] text-muted-foreground">짧은 광고를 끝까지 보면 이번 달 꿀템이 모두 열려요</p>
+            </div>
           )}
         </CardContent>
       </Card>
