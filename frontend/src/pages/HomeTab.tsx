@@ -4,7 +4,7 @@ import { matchSearch } from '@shared/utils/chosung';
 import { AdBanner } from '../components/AdBanner';
 import { DealCard } from '../components/DealCard';
 import { CATEGORY_ICON, NOTO_VIEWBOX } from '../components/noto-icons';
-import { PromoBanners, type BannerLook } from '../components/PromoBanners';
+import { PromoBanners } from '../components/PromoBanners';
 import { buildBanners, matchSpot, SPOT_LABEL, todayLocal, type Banner, type Spotlight } from '../lib/banners';
 import { logEvent } from '../lib/toss';
 import { BRAND_ORDER, BRAND_STYLE, CATEGORY_META } from '../lib/brand';
@@ -18,9 +18,6 @@ import { Input } from '../components/ui/input';
 
 type Sort = 'popular' | 'unit_asc' | 'discount_desc';
 const CATEGORIES: CategoryCode[] = ['drink', 'snack', 'icecream', 'food', 'life'];
-
-/** 배너 디자인 시안 비교용(개발 서버에서만 ?look=noir|stack|editorial) */
-const LOOK: BannerLook = (import.meta.env.DEV && (new URLSearchParams(location.search).get('look') as BannerLook)) || 'noir';
 
 export function HomeTab({ index, initialBrand = 'ALL', onOpenHoney }: { index: DealIndex; initialBrand?: BrandCode | 'ALL'; onOpenHoney: () => void }) {
   const [query, setQuery] = useState('');
@@ -73,7 +70,7 @@ export function HomeTab({ index, initialBrand = 'ALL', onOpenHoney }: { index: D
 
   return (
     <section className="space-y-3 animate-fade-up">
-      <PromoBanners banners={banners} look={LOOK} onSelect={openBanner} />
+      <PromoBanners banners={banners} onSelect={openBanner} />
       <div className="space-y-2">
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
