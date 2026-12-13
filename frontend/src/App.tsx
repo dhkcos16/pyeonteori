@@ -51,6 +51,7 @@ function Main({ index }: { index: DealIndex }) {
     setTab('home');
     window.scrollTo(0, 0);
   }, []);
+  const openHoney = useCallback(() => { setTab('honey'); window.scrollTo(0, 0); }, []);
   const { totals } = useCartTotals(index);
   const month = Number(index.dataset.month.slice(5));
   const sound = useSoundOn();
@@ -108,7 +109,7 @@ function Main({ index }: { index: DealIndex }) {
         {cartOpen ? (
           <CartSheet index={index} onBrowse={closeCart} />
         ) : tab === 'home' ? (
-          <HomeTab key={home.key} index={index} initialBrand={home.brand} />
+          <HomeTab key={home.key} index={index} initialBrand={home.brand} onOpenHoney={openHoney} />
         ) : tab === 'honey' ? (
           <HoneyTopTab index={index} />
         ) : (

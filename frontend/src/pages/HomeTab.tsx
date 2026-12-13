@@ -1,9 +1,11 @@
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import type { BrandCode, CategoryCode, PromoType } from '@shared/types/deal';
 import { matchSearch } from '@shared/utils/chosung';
 import { AdBanner } from '../components/AdBanner';
 import { DealCard } from '../components/DealCard';
-import { CATEGORY_ICON, HERO_ICON, NOTO_VIEWBOX } from '../components/noto-icons';
+import { CATEGORY_ICON, NOTO_VIEWBOX } from '../components/noto-icons';
+import { PromoBanners, type BannerLook } from '../components/PromoBanners';
+import { buildBanners, matchSpot, SPOT_LABEL, todayLocal, type Banner, type Spotlight } from '../lib/banners';
 import { logEvent } from '../lib/toss';
 import { BRAND_ORDER, BRAND_STYLE, CATEGORY_META } from '../lib/brand';
 import type { DealIndex } from '../lib/data';
@@ -17,13 +19,20 @@ import { Input } from '../components/ui/input';
 type Sort = 'popular' | 'unit_asc' | 'discount_desc';
 const CATEGORIES: CategoryCode[] = ['drink', 'snack', 'icecream', 'food', 'life'];
 
-export function HomeTab({ index, initialBrand = 'ALL' }: { index: DealIndex; initialBrand?: BrandCode | 'ALL' }) {
+/** 배너 디자인 시안 비교용(개발 서버에서만 ?look=noir|stack|editorial) */
+const LOOK: BannerLook = (import.meta.env.DEV && (new URLSearchParams(location.search).get('look') as BannerLook)) || 'noir';
+
+export function HomeTab({ index, initialBrand = 'ALL', onOpenHoney }: { index: DealIndex; initialBrand?: BrandCode | 'ALL'; onOpenHoney: () => void }) {
   const [query, setQuery] = useState('');
   const [brand, setBrand] = useState<BrandCode | 'ALL'>(initialBrand);
   const [promo, setPromo] = useState<PromoType | 'ALL'>('ALL');
   const [cat, setCat] = useState<CategoryCode | 'ALL'>('ALL');
   const [sort, setSort] = useState<Sort>('popular');
   const [favOnly, setFavOnly] = useState(false);
+  const [spot, setSpot] = useState<Spotlight | null>(null);
+  const listTop = useRef<HTMLDivElement>(null);
+  const today = useMemo(() => todayLocal(), []);
+  const banners = useMemo(() => buildBanners(index.dataset.items, index.compareGroups, today), [index, today]);
   const favorites = useCartStore((s) => s.favorites);
   const q = useDeferredValue(query);
 
@@ -41,6 +50,7 @@ export function HomeTab({ index, initialBrand = 'ALL' }: { index: DealIndex; ini
         (promo === 'ALL' || d.promo === promo) &&
         (cat === 'ALL' || d.category === cat) &&
         (!favOnly || favSet.has(d.id)) &&
+        (!spot || matchSpot(d, spot, today)) &&
         matchSearch(d, q),
     );
     const bestOf = (id: string) => index.best.get(id)?.cheaperBy ?? 0;
@@ -48,20 +58,22 @@ export function HomeTab({ index, initialBrand = 'ALL' }: { index: DealIndex; ini
     else if (sort === 'discount_desc') out.sort((a, b) => b.discountRate - a.discountRate || a.unitPrice - b.unitPrice);
     else out.sort((a, b) => Number(!!b.isHoneyPick) - Number(!!a.isHoneyPick) || bestOf(b.id) - bestOf(a.id) || b.discountRate - a.discountRate);
     return out;
-  }, [index, brand, promo, cat, sort, q, favOnly, favorites]);
+  }, [index, brand, promo, cat, sort, q, favOnly, favorites, spot, today]);
 
-  const resetFilters = () => { setQuery(''); setBrand('ALL'); setPromo('ALL'); setCat('ALL'); setFavOnly(false); };
+  const resetFilters = () => { setQuery(''); setBrand('ALL'); setPromo('ALL'); setCat('ALL'); setFavOnly(false); setSpot(null); };
+
+  const openBanner = (b: Banner) => {
+    logEvent('banner_click', { id: b.id });
+    if (b.action.kind === 'tab') { onOpenHoney(); return; }
+    resetFilters();
+    if (b.action.kind === 'spot') setSpot(b.action.spot);
+    else { setPromo(b.action.promo); setSort('unit_asc'); }
+    requestAnimationFrame(() => listTop.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
 
   return (
     <section className="space-y-3 animate-fade-up">
-      <div className="relative flex items-center gap-2 overflow-hidden rounded-[18px] bg-gradient-to-r from-[#ff6a3d] to-[#ff2d6f] p-[18px] text-white">
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold text-white/85">{Number(index.dataset.month.slice(5))}월 편의점 행사</p>
-          <p className="mt-1 font-display text-[22px] leading-tight font-extrabold">반값 1+1 대전 🔥</p>
-          <p className="mt-1 text-xs text-white/85">{BRAND_ORDER.length}개 편의점 · {index.dataset.totalCount}개 상품 개당 가격 비교</p>
-        </div>
-        <svg viewBox={NOTO_VIEWBOX} className="size-16 shrink-0" aria-hidden dangerouslySetInnerHTML={{ __html: HERO_ICON }} />
-      </div>
+      <PromoBanners banners={banners} look={LOOK} onSelect={openBanner} />
       <div className="space-y-2">
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
@@ -114,7 +126,16 @@ export function HomeTab({ index, initialBrand = 'ALL' }: { index: DealIndex; ini
         })}
       </div>
 
-      <div className="flex items-center justify-between gap-2 px-0.5 pt-1">
+      {spot && (
+        <div ref={listTop} className="flex scroll-mt-4 items-center justify-between rounded-xl bg-sale-soft px-3 py-2 text-[13px]">
+          <span className="font-semibold text-sale-strong">{SPOT_LABEL[spot]}만 보는 중</span>
+          <button type="button" onClick={() => setSpot(null)} className="flex items-center gap-0.5 text-xs font-medium text-sale-strong/80" aria-label="모아 보기 해제">
+            전체 보기<X className="size-3.5" />
+          </button>
+        </div>
+      )}
+
+      <div ref={spot ? undefined : listTop} className="flex scroll-mt-4 items-center justify-between gap-2 px-0.5 pt-1">
         <span className="text-[13px] font-medium">행사 상품 <b className="tabular-nums">{list.length}</b>개</span>
         <div className="flex items-center gap-3">
           <TextSelect label="행사 종류" value={promo} onChange={(v) => setPromo(v as PromoType | 'ALL')}

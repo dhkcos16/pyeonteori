@@ -11,6 +11,8 @@
  *   정상가(price)   1개 가격, "2,200" / "2200원" 모두 됨
  *   카테고리(category)  선택. 음료·과자·아이스크림·간편식·생활 등
  *   꿀템(honey)     선택. Y / O / 1 / true 면 가성비 TOP 후보
+ *   시작일(start)   선택. 행사 시작일 "2026-12-14" / "2026.12.14" / "12/14"(연도는 폴더 월 기준). 홈 배너 '오늘 시작한 행사'
+ *   콜라보(collab)  선택. 콜라보 상대 이름(예: 짱구) 또는 Y. 홈 배너 '콜라보 행사'
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
@@ -25,8 +27,10 @@ const HEADER: Record<string, keyof Row> = {
   정상가: 'price', 가격: 'price', price: 'price',
   카테고리: 'category', 분류: 'category', category: 'category',
   꿀템: 'honey', 추천: 'honey', honey: 'honey',
+  시작일: 'start', 행사시작일: 'start', 시작: 'start', start: 'start', startdate: 'start',
+  콜라보: 'collab', 협업: 'collab', collab: 'collab',
 };
-type Row = { brand: string; name: string; promo: string; price: string; category: string; honey: string };
+type Row = { brand: string; name: string; promo: string; price: string; category: string; honey: string; start: string; collab: string };
 
 const BRAND_ALIASES: Record<string, BrandCode> = {
   cu: 'CU', 씨유: 'CU',
@@ -44,9 +48,21 @@ export function parsePrice(v: string): number {
   return Number.isFinite(n) ? Math.round(n) : NaN;
 }
 
+/** "2026-12-14" · "2026.12.14" · "2026/12/14" · "12/14" · "12.14" → "2026-12-14". 연도가 없으면 month("2026-12")의 연도를 써요 */
+export function parseDate(v: string, month?: string): string | null {
+  const t = v.trim().replace(/\.$/, '');
+  let m = t.match(/^(\d{4})[-./]\s*(\d{1,2})[-./]\s*(\d{1,2})$/);
+  let y: string | undefined, mo: string, d: string;
+  if (m) [, y, mo, d] = m;
+  else if ((m = t.match(/^(\d{1,2})[-./]\s*(\d{1,2})$/))) { [, mo, d] = m; y = month?.slice(0, 4); }
+  else return null;
+  if (!y || +mo < 1 || +mo > 12 || +d < 1 || +d > 31) return null;
+  return `${y}-${mo.padStart(2, '0')}-${d.padStart(2, '0')}`;
+}
+
 export interface ImportResult { deals: RawDeal[]; errors: string[] }
 
-export function csvToRawDeals(text: string, fileLabel = 'csv'): ImportResult {
+export function csvToRawDeals(text: string, fileLabel = 'csv', month?: string): ImportResult {
   const rows = parseCsv(text);
   const errors: string[] = [];
   if (rows.length === 0) return { deals: [], errors: [`${fileLabel}: 비어 있음`] };
@@ -66,6 +82,9 @@ export function csvToRawDeals(text: string, fileLabel = 'csv'): ImportResult {
     if (!brand) { errors.push(`${fileLabel}:${line} 편의점을 알 수 없어요 (${r.brand})`); return; }
     if (!r.name) { errors.push(`${fileLabel}:${line} 상품명이 비어 있어요`); return; }
     if (!(price > 0)) { errors.push(`${fileLabel}:${line} 정상가가 올바르지 않아요 (${r.price})`); return; }
+    const startDate = r.start ? parseDate(r.start, month) : null;
+    if (r.start && !startDate) errors.push(`${fileLabel}:${line} 시작일을 읽지 못해 비워 둘게요 (${r.start})`);
+    const collab = /^(n|no|x|0|false|-)$/i.test(r.collab ?? '') ? '' : (r.collab ?? '');
     deals.push({
       brand,
       name: r.name,
@@ -73,6 +92,8 @@ export function csvToRawDeals(text: string, fileLabel = 'csv'): ImportResult {
       price,
       ...(r.category ? { sourceCategory: r.category } : {}),
       ...(/^(y|yes|o|1|true|✓|v)$/i.test(r.honey ?? '') ? { isHoneyPick: true } : {}),
+      ...(startDate ? { startDate } : {}),
+      ...(collab ? { collab: /^(y|yes|o|1|true|✓|v)$/i.test(collab) ? 'Y' : collab } : {}),
     });
   });
   return { deals, errors };
@@ -89,7 +110,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   let total = 0;
   let failed = false;
   for (const f of readdirSync(join(inputRoot, month)).filter((x) => x.toLowerCase().endsWith('.csv'))) {
-    const { deals, errors } = csvToRawDeals(readFileSync(join(inputRoot, month, f), 'utf8'), f);
+    const { deals, errors } = csvToRawDeals(readFileSync(join(inputRoot, month, f), 'utf8'), f, month);
     errors.forEach((e) => console.error(`  ✗ ${e}`));
     if (errors.length) failed = true;
     writeFileSync(join(outDir, `${basename(f, '.csv')}.json`), JSON.stringify(deals, null, 1));

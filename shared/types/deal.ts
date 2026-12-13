@@ -15,6 +15,10 @@ export interface DealItem {
   unitPrice: number; // 행사 적용 개당 실질가
   discountRate: number; // 50 또는 33
   isHoneyPick?: boolean;
+  /** 행사 시작일 "2026-12-14" (원천에 있을 때만). 홈 배너 '오늘 시작한 행사'에 써요 */
+  startDate?: string;
+  /** 콜라보 상대 (예: "짱구", 원천에 있을 때만). 비어 있어도 상품명에 '콜라보' 등이 있으면 콜라보로 봐요 */
+  collab?: string;
   updatedAt: string; // "2026-12-01"
 }
 
@@ -39,4 +43,6 @@ export interface RawDeal {
   price: number;
   sourceCategory?: string;
   isHoneyPick?: boolean;
+  startDate?: string; // "2026-12-14"
+  collab?: string; // 콜라보 상대 이름, 모르면 "Y"
 }

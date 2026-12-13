@@ -29,7 +29,8 @@ export type MetricEvent =
   | 'honey_unlock'
   | 'search'
   | 'nearby_search'
-  | 'nearby_denied';
+  | 'nearby_denied'
+  | 'banner_click';
 
 export function logEvent(name: MetricEvent, params: Record<string, string | number | boolean> = {}) {
   try {
