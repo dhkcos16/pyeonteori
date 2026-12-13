@@ -6,6 +6,7 @@ import { logEvent } from './lib/toss';
 import { useDeals, type DealIndex } from './lib/data';
 import { useCartTotals } from './lib/useCartTotals';
 import { CartSheet } from './pages/CartSheet';
+import { CART } from './lib/cart-look';
 import { HomeTab } from './pages/HomeTab';
 import { HoneyTopTab } from './pages/HoneyTopTab';
 import { NearbyTab } from './pages/NearbyTab';
@@ -13,7 +14,7 @@ import { nearbyEnabled } from './lib/nearby';
 import type { BrandCode } from '@shared/types/deal';
 import { useCartStore } from './stores/useCartStore';
 import { setSoundOn, useSoundOn } from './lib/sound';
-import { Flame, House, MapPin, ShoppingCart, Volume2, VolumeX } from 'lucide-react';
+import { Flame, House, MapPin, Volume2, VolumeX } from 'lucide-react';
 import { Button } from './components/ui/button';
 
 type Tab = 'home' | 'honey' | 'nearby';
@@ -59,14 +60,14 @@ function Main({ index }: { index: DealIndex }) {
     { key: 'home', label: '행사 찾기', icon: House },
     { key: 'honey', label: '꿀템 · 비교', icon: Flame },
     ...(nearbyEnabled() ? [{ key: 'nearby', label: '내 주변', icon: MapPin }] : []),
-    { key: 'cart', label: '장바구니', icon: ShoppingCart, badge: totals.totalSets },
+    { key: 'cart', label: CART.name, icon: CART.icon, badge: totals.totalSets },
   ];
 
   useEffect(() => {
     useCartStore.getState().syncMonth(index.dataset.month, new Set(index.byId.keys()));
   }, [index]);
 
-  // 장바구니는 히스토리 한 칸으로 연다 → 시스템 뒤로가기로 자연스럽게 닫힘 (뒤로가기 차단 없음)
+  // 절약 계산기(장바구니)는 히스토리 한 칸으로 연다 → 시스템 뒤로가기로 자연스럽게 닫힘 (뒤로가기 차단 없음)
   useEffect(() => {
     const onPop = () => setCartOpen(history.state?.view === 'cart');
     window.addEventListener('popstate', onPop);
@@ -91,7 +92,7 @@ function Main({ index }: { index: DealIndex }) {
         {/* 토스 내비게이션 바가 제목·뒤로가기를 맡아요. 앱 자체 헤더·뒤로가기 버튼은 두지 않아요(검수 기준). */}
         <div className="mb-3 flex min-h-8 items-center justify-between gap-2">
           {cartOpen ? (
-            <h2 className="font-display text-lg font-extrabold">장바구니</h2>
+            <h2 className="font-display text-lg font-extrabold">{CART.name}</h2>
           ) : (
             <span className="text-xs text-muted-foreground">{month}월 행사 · 개당 실질가 비교</span>
           )}

@@ -10,6 +10,7 @@ import type { DealIndex } from '../lib/data';
 import { fetchNearby, groupByBrand } from '../lib/nearby';
 import { getMyLocation, haptic, logEvent, openExternal } from '../lib/toss';
 import { playSfx } from '../lib/sound';
+import { CART } from '../lib/cart-look';
 import { useCartStore } from '../stores/useCartStore';
 import { ArrowRight, Loader2, MapPin, Navigation, Plus, RotateCw, Trophy } from 'lucide-react';
 import { Badge } from '../components/ui/badge';
@@ -144,7 +145,7 @@ export function NearbyTab({ index, onBrowseBrand }: { index: DealIndex; onBrowse
                               </div>
                               </div>
                               <Button variant="outline" size="xs"
-                                onClick={() => { add(d.id, 1); haptic('tickWeak'); playSfx('add'); logEvent('cart_add', { id: d.id, from: 'nearby' }); toast('장바구니에 담았어요'); }}>
+                                onClick={() => { add(d.id, 1); haptic('tickWeak'); playSfx('add'); logEvent('cart_add', { id: d.id, from: 'nearby' }); toast(CART.added); }}>
                                 <Plus />담기
                               </Button>
                             </li>

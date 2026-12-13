@@ -8,6 +8,7 @@ import { haptic, logEvent } from '../lib/toss';
 import { playSfx } from '../lib/sound';
 import { ProductArt } from './ProductArt';
 import { cn } from '../lib/utils';
+import { CART } from '../lib/cart-look';
 import { useCartStore } from '../stores/useCartStore';
 import { PromoBadge } from './Badges';
 import { toast } from './Toast';
@@ -20,7 +21,7 @@ export const DealCard = memo(function DealCard({ deal, best }: { deal: DealItem;
   const add = useCartStore((s) => s.add);
   const toggleFavorite = useCartStore((s) => s.toggleFavorite);
   const brand = BRAND_STYLE[deal.brand];
-  const addOne = () => { add(deal.id, 1); haptic('tickWeak'); playSfx('add'); logEvent('cart_add', { id: deal.id, brand: deal.brand }); toast('장바구니에 1세트 담았어요'); };
+  const addOne = () => { add(deal.id, 1); haptic('tickWeak'); playSfx('add'); logEvent('cart_add', { id: deal.id, brand: deal.brand }); toast(CART.added); };
 
   return (
     <article className="min-w-0">

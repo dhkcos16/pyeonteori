@@ -7,6 +7,7 @@ import { BRAND_STYLE } from '../lib/brand';
 import { config } from '../lib/config';
 import type { DealIndex } from '../lib/data';
 import { RewardedAd, logEvent } from '../lib/toss';
+import { CART } from '../lib/cart-look';
 import { useCartStore } from '../stores/useCartStore';
 import { playSfx } from '../lib/sound';
 import { ProductArt } from '../components/ProductArt';
@@ -33,7 +34,7 @@ export function HoneyTopTab({ index }: { index: DealIndex }) {
   const locked = config.ENABLE_IN_APP_ADS && !unlocked;
   const visible = locked ? honey.slice(0, config.HONEY_FREE_COUNT) : honey;
 
-  const addOne = (id: string) => { add(id, 1); playSfx('add'); logEvent('cart_add', { id, from: 'honey' }); toast('장바구니에 담았어요'); };
+  const addOne = (id: string) => { add(id, 1); playSfx('add'); logEvent('cart_add', { id, from: 'honey' }); toast(CART.added); };
   const ad = useRef<RewardedAd | null>(null);
   useEffect(() => {
     if (!config.ENABLE_IN_APP_ADS) return;
