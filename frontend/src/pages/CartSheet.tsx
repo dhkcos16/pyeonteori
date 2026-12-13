@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import type { BrandCode, MembershipType } from '@shared/types/deal';
+import type { BrandCode } from '@shared/types/deal';
 import { won } from '@shared/utils/format';
 import { calcSets } from '@shared/utils/price-calc';
 import { AdBanner } from '../components/AdBanner';
@@ -7,18 +7,18 @@ import { PromoBadge } from '../components/Badges';
 import { QtyControl } from '../components/QtyControl';
 import { ReceiptModal } from '../components/ReceiptModal';
 import { playSfx } from '../lib/sound';
-import { BRAND_ORDER, BRAND_STYLE, MEMBERSHIP_LABEL } from '../lib/brand';
+import { BRAND_ORDER, BRAND_STYLE } from '../lib/brand';
 import type { DealIndex } from '../lib/data';
 import { useCartTotals } from '../lib/useCartTotals';
 import { useCartStore } from '../stores/useCartStore';
-import { Receipt, ShoppingCart } from 'lucide-react';
+import { Info, Receipt } from 'lucide-react';
+import { CART, cartLook } from '../lib/cart-look';
+import { MembershipPicker } from '../components/MembershipPicker';
 import { cn } from '../lib/utils';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Separator } from '../components/ui/separator';
-
-const MEMBERSHIPS: MembershipType[] = ['NONE', 'SKT', 'KT', 'LGU'];
 
 export function CartSheet({ index, onBrowse }: { index: DealIndex; onBrowse: () => void }) {
   const { lines, totals, membership } = useCartTotals(index);
@@ -36,28 +36,16 @@ export function CartSheet({ index, onBrowse }: { index: DealIndex; onBrowse: () 
   return (
     <section className="space-y-3 animate-fade-up">
       <AdBanner />
-      <Card>
-        <CardHeader className="flex-row items-center justify-between">
-          <CardTitle className="text-sm">통신사 멤버십 할인</CardTitle>
-          <CardDescription className="text-xs">1,000원당 100원 예상</CardDescription>
-        </CardHeader>
-        <CardContent className="pt-3">
-          <div className="grid grid-cols-4 gap-1 rounded-lg bg-muted p-[3px]" role="radiogroup" aria-label="통신사">
-            {MEMBERSHIPS.map((m) => (
-              <button key={m} role="radio" aria-checked={membership === m} onClick={() => setMembership(m)}
-                className={cn('h-8 rounded-md text-xs font-medium transition-colors', membership === m ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground')}>
-                {MEMBERSHIP_LABEL[m]}
-              </button>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+      <p className="flex items-start gap-2 rounded-xl bg-muted px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
+        <Info className="mt-px size-3.5 shrink-0" />{CART.notice}
+      </p>
+      <MembershipPicker look={cartLook} value={membership} onChange={setMembership} payTotal={totals.normalTotal - totals.promoDiscount} />
 
       {lines.length === 0 ? (
         <Card className="flex flex-col items-center gap-1.5 p-8 text-center">
-          <ShoppingCart className="size-7 text-muted-foreground" />
-          <p className="mt-1 text-sm font-semibold">장바구니가 비어 있어요</p>
-          <p className="text-xs text-muted-foreground">행사 상품을 담으면 총 절약 금액과 통신사 할인까지 계산해 드려요</p>
+          <CART.icon className="size-7 text-muted-foreground" />
+          <p className="mt-1 text-sm font-semibold">{CART.empty}</p>
+          <p className="text-xs text-muted-foreground">{CART.emptyDesc}</p>
           <Button onClick={onBrowse} className="mt-3">행사 상품 보러 가기</Button>
         </Card>
       ) : (
@@ -99,7 +87,7 @@ export function CartSheet({ index, onBrowse }: { index: DealIndex; onBrowse: () 
 
           <Card>
             <CardHeader className="flex-row items-center justify-between">
-              <CardTitle className="text-sm">예상 결제</CardTitle>
+              <CardTitle className="text-sm">매장에서 낼 금액 (예상)</CardTitle>
               <Badge variant="save">총 {totals.saveRate}% 절약</Badge>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -111,7 +99,7 @@ export function CartSheet({ index, onBrowse }: { index: DealIndex; onBrowse: () 
               <Separator />
               <div className="flex items-end justify-between">
                 <div>
-                  <p className="text-xs text-muted-foreground">최종 예상 결제액</p>
+                  <p className="text-xs text-muted-foreground">계산대에서 낼 예상 금액</p>
                   <p className="font-display text-2xl font-extrabold tracking-tight tabular-nums">{won(totals.finalPay)}</p>
                 </div>
                 <div className="text-right">
