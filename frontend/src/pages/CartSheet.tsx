@@ -12,7 +12,7 @@ import type { DealIndex } from '../lib/data';
 import { useCartTotals } from '../lib/useCartTotals';
 import { useCartStore } from '../stores/useCartStore';
 import { Info, Receipt } from 'lucide-react';
-import { CART, cartLook } from '../lib/cart-look';
+import { CART } from '../lib/cart-look';
 import { MembershipPicker } from '../components/MembershipPicker';
 import { cn } from '../lib/utils';
 import { Badge } from '../components/ui/badge';
@@ -39,7 +39,7 @@ export function CartSheet({ index, onBrowse }: { index: DealIndex; onBrowse: () 
       <p className="flex items-start gap-2 rounded-xl bg-muted px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
         <Info className="mt-px size-3.5 shrink-0" />{CART.notice}
       </p>
-      <MembershipPicker look={cartLook} value={membership} onChange={setMembership} payTotal={totals.normalTotal - totals.promoDiscount} />
+      <MembershipPicker value={membership} onChange={setMembership} payTotal={totals.normalTotal - totals.promoDiscount} />
 
       {lines.length === 0 ? (
         <Card className="flex flex-col items-center gap-1.5 p-8 text-center">

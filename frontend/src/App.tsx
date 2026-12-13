@@ -67,7 +67,7 @@ function Main({ index }: { index: DealIndex }) {
     useCartStore.getState().syncMonth(index.dataset.month, new Set(index.byId.keys()));
   }, [index]);
 
-  // 장바구니는 히스토리 한 칸으로 연다 → 시스템 뒤로가기로 자연스럽게 닫힘 (뒤로가기 차단 없음)
+  // 절약 계산기(장바구니)는 히스토리 한 칸으로 연다 → 시스템 뒤로가기로 자연스럽게 닫힘 (뒤로가기 차단 없음)
   useEffect(() => {
     const onPop = () => setCartOpen(history.state?.view === 'cart');
     window.addEventListener('popstate', onPop);
