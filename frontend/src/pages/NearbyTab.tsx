@@ -107,7 +107,7 @@ export function NearbyTab({ index, onBrowseBrand }: { index: DealIndex; onBrowse
             const total = index.dataset.items.filter((d) => d.brand === g.brand).length;
             return (
               <Card key={g.brand}>
-                <CardHeader className="flex-row items-start justify-between gap-2">
+                <CardHeader className="flex-row items-end justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
                       <BrandBadge brand={g.brand} />
@@ -119,7 +119,7 @@ export function NearbyTab({ index, onBrowseBrand }: { index: DealIndex; onBrowse
                       {g.count > 1 && ` · 근처 ${BRAND_STYLE[g.brand].label} ${g.count}곳`}
                     </p>
                   </div>
-                  {g.nearest.placeUrl && <MapButton onClick={() => openExternal(g.nearest.placeUrl)} />}
+                  {g.nearest.placeUrl && <MapButton className="mb-0.5" onClick={() => openExternal(g.nearest.placeUrl)} />}
                 </CardHeader>
                 <CardContent className="pt-3">
                   {picks.length === 0 ? (

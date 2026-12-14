@@ -15,13 +15,12 @@ export function AddButton({ dealId, onAdd }: { dealId: string; onAdd: () => void
   );
 }
 
-/** 매장 카드 오른쪽 위 '지도' 타일 */
+/** 매장 카드 오른쪽 '지도 보기' 검정 알약 (매장명·거리 줄과 세로 가운데 맞춤) */
 export function MapButton({ onClick, className }: { onClick: () => void; className?: string }) {
   return (
-    <button type="button" onClick={onClick} aria-label="지도에서 위치 보기"
-      className={cn('flex size-16 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-sale text-white shadow-[0_6px_16px_rgba(255,59,48,0.32)] active:scale-95', className)}>
-      <MapPin className="size-6" strokeWidth={2.4} />
-      <span className="text-xs font-bold">지도</span>
+    <button type="button" onClick={onClick}
+      className={cn('flex h-9 shrink-0 items-center gap-1 rounded-full bg-foreground pr-3.5 pl-3 text-[13px] font-bold text-background shadow-md active:scale-95', className)}>
+      <MapPin className="size-4" strokeWidth={2.4} />지도 보기
     </button>
   );
 }
