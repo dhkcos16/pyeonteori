@@ -134,3 +134,11 @@ button, input, select, textarea { font-family: inherit !important; }
 .font-mono { font-family: var(--font-mono) !important; }
 .font-display { font-family: var(--font-display) !important; }
 .font-sans { font-family: var(--font-sans) !important; }
+
+/* 홈 배너 카드 덱: 뒤 카드는 내용을 숨기고 옅게, 앞으로 온 카드는 내려앉은 뒤 내용이 떠올라요 */
+.banner-deck .swiper-slide { transform-origin: center top; }
+.banner-deck .deck-content { opacity: 0; transform: translateY(4px); transition: opacity 0.2s ease, transform 0.2s ease; }
+.banner-deck .deck-veil { opacity: 0.4; transition: opacity 0.4s ease; }
+.banner-deck .swiper-slide-active .deck-content { opacity: 1; transform: none; transition: opacity 0.35s ease 0.3s, transform 0.35s ease 0.3s; }
+.banner-deck .swiper-slide-active .deck-veil { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .banner-deck .deck-content { transition: none !important; } }

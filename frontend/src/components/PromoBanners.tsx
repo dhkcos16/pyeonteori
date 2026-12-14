@@ -1,7 +1,8 @@
 import { useRef, useState, type CSSProperties } from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
-import { A11y, Autoplay } from 'swiper/modules';
+import { A11y, Autoplay, EffectCreative } from 'swiper/modules';
 import 'swiper/css';
+import 'swiper/css/effect-creative';
 import { ChevronRight } from 'lucide-react';
 import type { Banner, BannerTone } from '../lib/banners';
 import { BANNER_ICON, NOTO_VIEWBOX } from './noto-icons';
@@ -26,30 +27,33 @@ export function PromoBanners({ banners, onSelect }: { banners: Banner[]; onSelec
   const many = banners.length > 1;
   const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const tone = TONE[banners[active]?.tone ?? 'red'];
+  // 덱이 끝없이 돌면서 뒤에 늘 2장이 쌓여 보이려면 loop용 슬라이드가 넉넉해야 해요 → 배너가 적으면 같은 배너를 되풀이해 8장 이상으로
+  const deck = many ? Array.from({ length: Math.ceil(8 / banners.length) }, () => banners).flat() : banners;
 
   return (
-    <div className="relative pt-[18px] pb-6" role="region" aria-roledescription="carousel" aria-label="이번 달 행사 소식">
-      {/* 뒤로 겹쳐 쌓인 카드 (지금 배너 색을 따라가요) */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-10" aria-hidden>
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="absolute h-10 rounded-t-[18px] ring-1 ring-black/[0.05] transition-colors duration-500 ring-inset"
-              style={{ left: `${3 + (2 - i) * 4}%`, right: `${3 + (2 - i) * 4}%`, top: i * 6, background: [tone.a, tone.light, tone.soft][i] }} />
-          ))}
-      </div>
+    <div className="relative pb-6" role="region" aria-roledescription="carousel" aria-label="이번 달 행사 소식">
       <Swiper
-        modules={[Autoplay, A11y]}
+        modules={[Autoplay, A11y, EffectCreative]}
         slidesPerView={1}
-        spaceBetween={12}
         loop={many}
-        speed={550}
+        loopAdditionalSlides={2}
+        speed={650}
+        /* 카드 덱: 뒤에 쌓인 다음 카드가 내려와 앞으로 오고, 앞 카드는 아래로 빠지며 사라져요 */
+        effect="creative"
+        creativeEffect={{
+          limitProgress: 2,
+          prev: { translate: [0, 46, 0], scale: 0.9, opacity: 0 },
+          next: { translate: [0, -13, 0], scale: 0.94 },
+        }}
+        grabCursor
         autoplay={many && !reduced ? { delay: AUTOPLAY_MS, disableOnInteraction: false, pauseOnMouseEnter: true } : false}
-        onSlideChange={(s) => setActive(s.realIndex)}
+        onSlideChange={(s) => setActive(s.realIndex % banners.length)}
         onAutoplayTimeLeft={(_s, _t, progress) => barRef.current?.style.setProperty('--p', String(1 - progress))}
-        a11y={{ slideLabelMessage: '{{index}} / {{slidesLength}}' }}
-        className="!-mx-2 !-mb-4 !px-2 !pb-4"
+        a11y={{ slideLabelMessage: '' }}
+        className="banner-deck !-mx-2 !-mb-4 !px-2 !pt-[30px] !pb-4"
       >
-        {banners.map((b) => (
-          <SwiperSlide key={b.id}>
+        {deck.map((b, i) => (
+          <SwiperSlide key={`${b.id}-${i}`}>
             <button type="button" onClick={() => onSelect(b)} aria-label={`${b.title}. ${b.cta}`} className="block w-full text-left">
               <Stack b={b} />
             </button>
@@ -84,8 +88,9 @@ function Stack({ b }: { b: Banner }) {
     <div className="relative h-[150px] overflow-hidden rounded-[20px] p-5 pb-4 text-white"
       style={{ background: `linear-gradient(140deg, ${t.a} 0%, ${t.ink} 100%)`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.3), inset 0 0 0 1px rgba(255,255,255,.12), 0 12px 20px -14px ${t.ink}` }}>
       <div className="absolute -top-24 -left-16 size-60 rounded-full bg-white/20 blur-3xl" />
-      <Icon b={b} className="absolute top-4 right-4 size-[64px] drop-shadow-[0_10px_14px_rgba(0,0,0,0.3)]" />
-      <div className="relative flex h-full flex-col">
+      <div className="deck-veil absolute inset-0 bg-white" />
+      <div className="deck-content relative flex h-full flex-col">
+        <Icon b={b} className="absolute -top-1 -right-1 size-[64px] drop-shadow-[0_10px_14px_rgba(0,0,0,0.3)]" />
         <p className="text-[11px] font-semibold tracking-[0.1em] text-white/75">{b.eyebrow}</p>
         <p className="mt-1.5 max-w-[74%] font-display text-[22px] leading-[1.15] font-extrabold tracking-[-0.01em]">{b.title}</p>
         <div className="mt-auto flex items-center gap-2 rounded-full bg-white/15 py-2 pr-2 pl-3.5 ring-1 ring-white/25 backdrop-blur-md ring-inset">
