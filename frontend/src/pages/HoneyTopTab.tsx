@@ -7,11 +7,12 @@ import { BRAND_STYLE } from '../lib/brand';
 import { config } from '../lib/config';
 import type { DealIndex } from '../lib/data';
 import { RewardedAd, logEvent } from '../lib/toss';
+import { AddButton } from '../components/ActionButtons';
 import { CART } from '../lib/cart-look';
 import { useCartStore } from '../stores/useCartStore';
 import { playSfx } from '../lib/sound';
 import { ProductArt } from '../components/ProductArt';
-import { Flame, Gift, Plus, Trophy } from 'lucide-react';
+import { Flame, Gift, Trophy } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
@@ -75,7 +76,7 @@ export function HoneyTopTab({ index }: { index: DealIndex }) {
                     </p>
                   </div>
                 </div>
-                <Button variant="outline" size="xs" onClick={() => addOne(d.id)}><Plus />담기</Button>
+                <AddButton dealId={d.id} onAdd={() => addOne(d.id)} />
               </li>
             ))}
           </ol>

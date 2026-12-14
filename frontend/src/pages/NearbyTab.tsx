@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import type { BrandCode } from '@shared/types/deal';
 import { won } from '@shared/utils/format';
 import { formatDistance, rankDealsForBrand, walkMinutes, type NearbyStore } from '@shared/utils/nearby';
+import { AddButton, MapButton } from '../components/ActionButtons';
 import { BrandBadge, PromoBadge } from '../components/Badges';
 import { ProductArt } from '../components/ProductArt';
 import { toast } from '../components/Toast';
@@ -12,7 +13,7 @@ import { getMyLocation, haptic, logEvent, openExternal } from '../lib/toss';
 import { playSfx } from '../lib/sound';
 import { CART } from '../lib/cart-look';
 import { useCartStore } from '../stores/useCartStore';
-import { ArrowRight, Loader2, MapPin, Navigation, Plus, RotateCw, Trophy } from 'lucide-react';
+import { ArrowRight, Loader2, MapPin, Navigation, RotateCw, Trophy } from 'lucide-react';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
@@ -118,9 +119,7 @@ export function NearbyTab({ index, onBrowseBrand }: { index: DealIndex; onBrowse
                       {g.count > 1 && ` · 근처 ${BRAND_STYLE[g.brand].label} ${g.count}곳`}
                     </p>
                   </div>
-                  {g.nearest.placeUrl && (
-                    <Button variant="outline" size="xs" onClick={() => openExternal(g.nearest.placeUrl)}><MapPin />지도</Button>
-                  )}
+                  {g.nearest.placeUrl && <MapButton onClick={() => openExternal(g.nearest.placeUrl)} />}
                 </CardHeader>
                 <CardContent className="pt-3">
                   {picks.length === 0 ? (
@@ -144,10 +143,8 @@ export function NearbyTab({ index, onBrowseBrand }: { index: DealIndex; onBrowse
                                 </p>
                               </div>
                               </div>
-                              <Button variant="outline" size="xs"
-                                onClick={() => { add(d.id, 1); haptic('tickWeak'); playSfx('add'); logEvent('cart_add', { id: d.id, from: 'nearby' }); toast(CART.added); }}>
-                                <Plus />담기
-                              </Button>
+                              <AddButton dealId={d.id}
+                                onAdd={() => { add(d.id, 1); haptic('tickWeak'); playSfx('add'); logEvent('cart_add', { id: d.id, from: 'nearby' }); toast(CART.added); }} />
                             </li>
                           );
                         })}
