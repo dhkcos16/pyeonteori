@@ -27,6 +27,8 @@ export function PromoBanners({ banners, onSelect }: { banners: Banner[]; onSelec
   const many = banners.length > 1;
   const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const tone = TONE[banners[active]?.tone ?? 'red'];
+  // 덱이 끝없이 돌면서 뒤에 늘 2장이 쌓여 보이려면 loop용 슬라이드가 넉넉해야 해요 → 배너가 적으면 같은 배너를 되풀이해 8장 이상으로
+  const deck = many ? Array.from({ length: Math.ceil(8 / banners.length) }, () => banners).flat() : banners;
 
   return (
     <div className="relative pb-6" role="region" aria-roledescription="carousel" aria-label="이번 달 행사 소식">
@@ -34,23 +36,24 @@ export function PromoBanners({ banners, onSelect }: { banners: Banner[]; onSelec
         modules={[Autoplay, A11y, EffectCreative]}
         slidesPerView={1}
         loop={many}
+        loopAdditionalSlides={2}
         speed={650}
         /* 카드 덱: 뒤에 쌓인 다음 카드가 내려와 앞으로 오고, 앞 카드는 아래로 빠지며 사라져요 */
         effect="creative"
         creativeEffect={{
-          limitProgress: 3,
+          limitProgress: 2,
           prev: { translate: [0, 46, 0], scale: 0.9, opacity: 0 },
-          next: { translate: [0, -11, 0], scale: 0.94 },
+          next: { translate: [0, -13, 0], scale: 0.94 },
         }}
         grabCursor
         autoplay={many && !reduced ? { delay: AUTOPLAY_MS, disableOnInteraction: false, pauseOnMouseEnter: true } : false}
-        onSlideChange={(s) => setActive(s.realIndex)}
+        onSlideChange={(s) => setActive(s.realIndex % banners.length)}
         onAutoplayTimeLeft={(_s, _t, progress) => barRef.current?.style.setProperty('--p', String(1 - progress))}
-        a11y={{ slideLabelMessage: '{{index}} / {{slidesLength}}' }}
-        className="banner-deck !-mx-2 !-mb-4 !px-2 !pt-[34px] !pb-4"
+        a11y={{ slideLabelMessage: '' }}
+        className="banner-deck !-mx-2 !-mb-4 !px-2 !pt-[30px] !pb-4"
       >
-        {banners.map((b) => (
-          <SwiperSlide key={b.id}>
+        {deck.map((b, i) => (
+          <SwiperSlide key={`${b.id}-${i}`}>
             <button type="button" onClick={() => onSelect(b)} aria-label={`${b.title}. ${b.cta}`} className="block w-full text-left">
               <Stack b={b} />
             </button>
