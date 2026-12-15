@@ -17,6 +17,7 @@ import { Card } from '../components/ui/card';
 import { Input } from '../components/ui/input';
 
 type Sort = 'popular' | 'unit_asc' | 'discount_desc';
+const PAGE = 40;
 const CATEGORIES: CategoryCode[] = ['drink', 'snack', 'icecream', 'food', 'life'];
 
 export function HomeTab({ index, initialBrand = 'ALL', onOpenHoney }: { index: DealIndex; initialBrand?: BrandCode | 'ALL'; onOpenHoney: () => void }) {
@@ -56,6 +57,18 @@ export function HomeTab({ index, initialBrand = 'ALL', onOpenHoney }: { index: D
     else out.sort((a, b) => Number(!!b.isHoneyPick) - Number(!!a.isHoneyPick) || bestOf(b.id) - bestOf(a.id) || b.discountRate - a.discountRate);
     return out;
   }, [index, brand, promo, cat, sort, q, favOnly, favorites, spot, today]);
+
+  // 행사 상품이 수천 개라 한 번에 다 그리지 않고, 화면 끝에 닿을 때마다 PAGE개씩 더 그려요
+  const [shown, setShown] = useState(PAGE);
+  useEffect(() => setShown(PAGE), [list]);
+  const moreRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = moreRef.current;
+    if (!el || shown >= list.length) return;
+    const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) setShown((n) => n + PAGE); }, { rootMargin: '600px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [shown, list.length]);
 
   const resetFilters = () => { setQuery(''); setBrand('ALL'); setPromo('ALL'); setCat('ALL'); setFavOnly(false); setSpot(null); };
 
@@ -155,7 +168,14 @@ export function HomeTab({ index, initialBrand = 'ALL', onOpenHoney }: { index: D
         </Card>
       ) : (
         <div className="grid grid-cols-2 gap-x-2.5 gap-y-4">
-          {list.map((d) => <DealCard key={d.id} deal={d} best={index.best.get(d.id)} />)}
+          {list.slice(0, shown).map((d) => <DealCard key={d.id} deal={d} best={index.best.get(d.id)} />)}
+        </div>
+      )}
+      {shown < list.length && (
+        <div ref={moreRef} className="flex justify-center">
+          <Button variant="outline" size="sm" onClick={() => setShown((n) => n + PAGE)}>
+            <span className="tabular-nums">{list.length - shown}</span>개 더 보기
+          </Button>
         </div>
       )}
 

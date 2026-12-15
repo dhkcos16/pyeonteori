@@ -28,6 +28,23 @@ describe('행사·카테고리 파싱', () => {
     expect(mapCategory(undefined, '농심 신라면 컵')).toBe('food');
     expect(mapCategory('젤리', '하리보')).toBe('snack');
   });
+  it('상품명만으로 카테고리 추정 (실데이터 표기)', () => {
+    expect(mapCategory(undefined, '2080)진지발리스치약')).toBe('life');
+    expect(mapCategory(undefined, '롯데)월드콘말차160ml')).toBe('icecream');
+    expect(mapCategory(undefined, '동원)보성홍차복숭아제로아이스티펫500ml')).toBe('drink');
+    expect(mapCategory(undefined, '삼양)탱글바질토마토파스타')).toBe('food');
+    expect(mapCategory(undefined, '오뚜기)한강라면봉지(4입)')).toBe('food');
+    expect(mapCategory(undefined, '바프)카라멜치즈팝콘80g')).toBe('snack');
+    expect(mapCategory(undefined, '롯데)빼빼로딸기37g')).toBe('snack');
+  });
+  it('꿀템 표시가 없으면 자동으로 10개 고름', () => {
+    const rows: RawDeal[] = Array.from({ length: 30 }, (_, i) => ({
+      brand: (['CU', 'SEVEN', 'EMART24'] as const)[i % 3], name: `콜라 ${i} 500ml`, promo: '1+1', price: 1000 + i * 100,
+    }));
+    const picked = normalizeDeals(rows, '2026-12', '2026-12-01').dataset.items.filter((d) => d.isHoneyPick);
+    expect(picked).toHaveLength(10);
+    expect(Math.max(...['CU', 'SEVEN', 'EMART24'].map((b) => picked.filter((d) => d.brand === b).length))).toBeLessThanOrEqual(4);
+  });
 });
 
 describe('12월 샘플 데이터셋', () => {
