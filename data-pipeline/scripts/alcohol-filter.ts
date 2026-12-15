@@ -21,6 +21,14 @@ export const ALCOHOL_BRAND_KEYWORDS = [
 /** 무알콜 표현. 기본 정책(보수적)은 이것도 제외. allowNonAlcoholic=true일 때만 통과 검토. */
 export const NON_ALCOHOLIC_MARKERS = ['무알콜', '무알코올', '논알콜', '논알코올', '0.0%', '제로알콜'] as const;
 
+/**
+ * 주류 키워드를 품고 있지만 주류가 아닌 상품 표현. 검사 전에 이름에서 지워요.
+ * (카스테라 → '카스'·'테라', 위스카스(고양이 사료) → '카스', 하이트진로 블랙보리(보리차) → '하이트')
+ */
+export const SAFE_PHRASES: RegExp[] = [
+  /카스테라/g, /위스카스/g, /코카스/g, /카스텔리/g, /립테라피/g, /담배냄새/g, /하이트\)?\s*(블랙보리|보리누룽지)/g, /청주식/g,
+];
+
 /** 영문 단어는 단어 경계로만 매칭 (예: 'rum'이 'drum'에 걸리지 않게) */
 const ASCII_WORD = /^[a-z]+$/;
 
@@ -44,7 +52,7 @@ export function checkAlcohol(
   input: { name: string; sourceCategory?: string },
   options: { allowNonAlcoholic?: boolean } = {},
 ): AlcoholCheck {
-  const text = `${input.name} ${input.sourceCategory ?? ''}`;
+  const text = SAFE_PHRASES.reduce((t, re) => t.replace(re, ' '), `${input.name} ${input.sourceCategory ?? ''}`);
   const matched = [...ALCOHOL_KEYWORDS, ...ALCOHOL_BRAND_KEYWORDS].filter((k) => containsKeyword(text, k));
   const nonAlc = NON_ALCOHOLIC_MARKERS.filter((k) => containsKeyword(text, k));
 

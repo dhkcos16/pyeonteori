@@ -1,98 +1,284 @@
 [
  {
   "brand": "GS25",
-  "name": "코카콜라 제로 500ml",
-  "promo": "2+1",
-  "price": 2200,
-  "sourceCategory": "탄산음료"
- },
- {
-  "brand": "GS25",
-  "name": "몬스터 에너지 울트라 355ml",
+  "name": "리얼)얼큰가쓰오우동213G",
   "promo": "1+1",
-  "price": 2300,
-  "sourceCategory": "에너지음료",
-  "isHoneyPick": true
+  "price": 3900
  },
  {
   "brand": "GS25",
-  "name": "월드콘 바닐라 아이스크림",
+  "name": "리얼)가쓰오우동213G",
   "promo": "1+1",
-  "price": 2200,
-  "sourceCategory": "아이스크림",
-  "isHoneyPick": true
+  "price": 3900
  },
  {
   "brand": "GS25",
-  "name": "CJ 햇반 컵반 미역국밥",
+  "name": "CJ)비비고315G 군만두",
   "promo": "1+1",
-  "price": 4500,
-  "sourceCategory": "간편식",
-  "isHoneyPick": true
+  "price": 8200
  },
  {
   "brand": "GS25",
-  "name": "허쉬 초콜릿 쿠키앤크림",
-  "promo": "2+1",
-  "price": 1500,
-  "sourceCategory": "초콜릿"
- },
- {
-  "brand": "GS25",
-  "name": "스타벅스 카페라떼 270ml",
-  "promo": "2+1",
-  "price": 3300,
-  "sourceCategory": "커피"
- },
- {
-  "brand": "GS25",
-  "name": "오리온 꼬북칩 초코츄러스",
+  "name": "CJ)비비고315G 왕교자",
   "promo": "1+1",
-  "price": 1700,
-  "sourceCategory": "스낵",
-  "isHoneyPick": true
+  "price": 8200
  },
  {
   "brand": "GS25",
-  "name": "하리보 골드베렌 100g",
-  "promo": "2+1",
-  "price": 2000,
-  "sourceCategory": "젤리"
- },
- {
-  "brand": "GS25",
-  "name": "제주 삼다수 500ml",
-  "promo": "2+1",
-  "price": 1100,
-  "sourceCategory": "생수"
- },
- {
-  "brand": "GS25",
-  "name": "투게더 파인트",
+  "name": "CJ)비비고315G 김치왕교자",
   "promo": "1+1",
-  "price": 6900,
-  "sourceCategory": "아이스크림",
-  "isHoneyPick": true
+  "price": 8200
  },
  {
   "brand": "GS25",
-  "name": "데일리 마스크 5매",
+  "name": "CJ)비비고찰보리감자만두300G",
   "promo": "1+1",
-  "price": 3000,
-  "sourceCategory": "생활용품"
+  "price": 8200
  },
  {
   "brand": "GS25",
-  "name": "하이볼 레몬 캔 350ml",
+  "name": "CJ)고소치즈후랑크65G",
   "promo": "1+1",
-  "price": 3900,
-  "sourceCategory": "주류"
+  "price": 2500
  },
  {
   "brand": "GS25",
-  "name": "무알콜 칭따오 논알콜릭 330ml",
-  "promo": "2+1",
-  "price": 2200,
-  "sourceCategory": "음료"
+  "name": "CJ)매콤불고기핫바65G",
+  "promo": "1+1",
+  "price": 2500
+ },
+ {
+  "brand": "GS25",
+  "name": "CJ)맥스봉진한풍미후랑크65G",
+  "promo": "1+1",
+  "price": 2500
+ },
+ {
+  "brand": "GS25",
+  "name": "덴마크소화잘되는카페라떼250ML",
+  "promo": "1+1",
+  "price": 2800
+ },
+ {
+  "brand": "GS25",
+  "name": "덴마크소화잘되는카라멜라떼250",
+  "promo": "1+1",
+  "price": 2800
+ },
+ {
+  "brand": "GS25",
+  "name": "덴마크소화잘되는바닐라라떼250",
+  "promo": "1+1",
+  "price": 2800
+ },
+ {
+  "brand": "GS25",
+  "name": "HK)헛개수500ML",
+  "promo": "1+1",
+  "price": 2500
+ },
+ {
+  "brand": "GS25",
+  "name": "HK)헛개수EX500ML",
+  "promo": "1+1",
+  "price": 3000
+ },
+ {
+  "brand": "GS25",
+  "name": "큐원)상쾌환3G(숙취해소)",
+  "promo": "1+1",
+  "price": 2900
+ },
+ {
+  "brand": "GS25",
+  "name": "큐원)상쾌환3입기획(숙취해소)",
+  "promo": "1+1",
+  "price": 8500
+ },
+ {
+  "brand": "GS25",
+  "name": "오뚜기)참치김치치즈볶음밥230G",
+  "promo": "1+1",
+  "price": 5500
+ },
+ {
+  "brand": "GS25",
+  "name": "오뚜기)새우볶음밥230G",
+  "promo": "1+1",
+  "price": 5500
+ },
+ {
+  "brand": "GS25",
+  "name": "오뚜기)진라면볶음밥230G",
+  "promo": "1+1",
+  "price": 5500
+ },
+ {
+  "brand": "GS25",
+  "name": "오뚜기)열찐만두180G",
+  "promo": "1+1",
+  "price": 5900
+ },
+ {
+  "brand": "GS25",
+  "name": "진주)천하장사50G",
+  "promo": "1+1",
+  "price": 2400
+ },
+ {
+  "brand": "GS25",
+  "name": "Y(P)의성마늘치즈프랑크70G",
+  "promo": "1+1",
+  "price": 2600
+ },
+ {
+  "brand": "GS25",
+  "name": "롯데)에센뽀득프랑크70G",
+  "promo": "1+1",
+  "price": 2600
+ },
+ {
+  "brand": "GS25",
+  "name": "대림)크라비아90G",
+  "promo": "1+1",
+  "price": 3300
+ },
+ {
+  "brand": "GS25",
+  "name": "롯데)칠성사이다제로500ML",
+  "promo": "1+1",
+  "price": 2500
+ },
+ {
+  "brand": "GS25",
+  "name": "코카콜라제로1.5L",
+  "promo": "1+1",
+  "price": 4300
+ },
+ {
+  "brand": "GS25",
+  "name": "던킨)대파크림치즈팝콘(봉지)",
+  "promo": "1+1",
+  "price": 2500
+ },
+ {
+  "brand": "GS25",
+  "name": "오뚜기)순후추팝콘55G",
+  "promo": "1+1",
+  "price": 1900
+ },
+ {
+  "brand": "GS25",
+  "name": "오뚜기)스리라차나쵸120G",
+  "promo": "1+1",
+  "price": 3500
+ },
+ {
+  "brand": "GS25",
+  "name": "네슬레)킷캣녹차핑거",
+  "promo": "1+1",
+  "price": 2200
+ },
+ {
+  "brand": "GS25",
+  "name": "제스트코)오레오아이스샌드위치",
+  "promo": "1+1",
+  "price": 3800
+ },
+ {
+  "brand": "GS25",
+  "name": "코카콜라제로제로캔350ML",
+  "promo": "1+1",
+  "price": 2200
+ },
+ {
+  "brand": "GS25",
+  "name": "코카콜라제로레몬라임캔350ML",
+  "promo": "1+1",
+  "price": 2200
+ },
+ {
+  "brand": "GS25",
+  "name": "코카콜라제로캔350ML",
+  "promo": "1+1",
+  "price": 2200
+ },
+ {
+  "brand": "GS25",
+  "name": "온작)이영자PICK매콤우육포",
+  "promo": "1+1",
+  "price": 6600
+ },
+ {
+  "brand": "GS25",
+  "name": "온작)이영자PICK통통우육포",
+  "promo": "1+1",
+  "price": 6600
+ },
+ {
+  "brand": "GS25",
+  "name": "라라스윗75ML 리얼그릭복숭아쫀득바",
+  "promo": "1+1",
+  "price": 3000
+ },
+ {
+  "brand": "GS25",
+  "name": "라라스윗75ML 리얼멜론쫀득바",
+  "promo": "1+1",
+  "price": 3000
+ },
+ {
+  "brand": "GS25",
+  "name": "라라스윗75ML 리얼망고쫀득바",
+  "promo": "1+1",
+  "price": 3000
+ },
+ {
+  "brand": "GS25",
+  "name": "라라스윗75ML 리얼그릭사과쫀득바",
+  "promo": "1+1",
+  "price": 3000
+ },
+ {
+  "brand": "GS25",
+  "name": "이무라야)골든파인애플아이스",
+  "promo": "1+1",
+  "price": 3000
+ },
+ {
+  "brand": "GS25",
+  "name": "알디콤)NEW숙취해소제PLUS",
+  "promo": "1+1",
+  "price": 4800
+ },
+ {
+  "brand": "GS25",
+  "name": "알디콤)숙취해소제V",
+  "promo": "1+1",
+  "price": 4800
+ },
+ {
+  "brand": "GS25",
+  "name": "좋은느낌)입는오버나이트M4P",
+  "promo": "1+1",
+  "price": 10500
+ },
+ {
+  "brand": "GS25",
+  "name": "좋은느낌)입는오버나이트L4P",
+  "promo": "1+1",
+  "price": 10500
+ },
+ {
+  "brand": "GS25",
+  "name": "웰메이드)일회용마스크5매(백색)",
+  "promo": "1+1",
+  "price": 6500
+ },
+ {
+  "brand": "GS25",
+  "name": "웰메이드)일회용마스크5매(블랙)",
+  "promo": "1+1",
+  "price": 6500
  }
 ]

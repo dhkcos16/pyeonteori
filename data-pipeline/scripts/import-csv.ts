@@ -23,7 +23,7 @@ import { parseCsv } from './csv';
 const HEADER: Record<string, keyof Row> = {
   편의점: 'brand', 브랜드: 'brand', brand: 'brand',
   상품명: 'name', 상품: 'name', name: 'name',
-  행사: 'promo', 행사유형: 'promo', promo: 'promo',
+  행사: 'promo', 행사유형: 'promo', 행사종류: 'promo', promo: 'promo',
   정상가: 'price', 가격: 'price', price: 'price',
   카테고리: 'category', 분류: 'category', category: 'category',
   꿀템: 'honey', 추천: 'honey', honey: 'honey',

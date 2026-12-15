@@ -18,7 +18,8 @@ const ALIASES: [RegExp, string][] = [
 ];
 
 export function normalizeKey(name: string): string {
-  let s = name.normalize('NFC').toLowerCase();
+  // 실데이터는 "제조사)상품명" 꼴이에요. 같은 상품이라도 편의점마다 제조사 약칭이 달라서 앞의 "제조사)"는 떼요
+  let s = name.normalize('NFC').toLowerCase().replace(/^[^()]{1,12}\)\s*/, '');
   for (const [re, to] of ALIASES) s = s.replace(re, to);
   s = s.replace(/[()[\]{}]/g, ' ');
   const tokens = s.split(/\s+/).filter(Boolean);

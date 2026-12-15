@@ -27,4 +27,10 @@ describe('주류·성인 품목 필터', () => {
     expect(kept.map((k) => k.name)).toEqual(['콜라']);
     expect(removed[0].matched).toContain('소주');
   });
+  it('주류 브랜드 글자를 품은 일반 상품은 통과', () => {
+    for (const name of ['널담)카스테라초코', '마즈)위스카스고등어와연어_H', '바세린)립테라피스틱민트4.8g', '하이트)블랙보리펫500ml', '샤프란)냄새뺌담배냄새100ml', '오뚜기)청주식돼지김치짜글이450G'])
+      expect(isAlcoholOrAdult({ name })).toBe(false);
+    for (const name of ['오비)카스제로캔500ml', '하이트)테라제로캔350ml', '롯데)클라우드논알콜캔350'])
+      expect(isAlcoholOrAdult({ name })).toBe(true);
+  });
 });
