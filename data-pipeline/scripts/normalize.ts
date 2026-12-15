@@ -29,7 +29,8 @@ export function guessCategory(sourceCategory: string | undefined, name: string):
   if (sourceCategory) for (const [code, re] of CATEGORY_RULES) if (re.test(sourceCategory)) return code;
   // 아이스티·아이스커피는 아이스크림이 아니라 음료
   if (/아이스티|아이스커피|아이스아메리카노|아이스라떼/.test(name)) return 'drink';
-  if (/팝콘|스위트콘|스윗콘/.test(name)) return 'snack';
+  if (/팝콘|스위트콘|스윗콘|킷캣|핑거/.test(name)) return 'snack';
+  if (/라라스윗|쫀득바/.test(name)) return 'icecream';
   for (const [code, re] of CATEGORY_RULES) if (re.test(name)) return code;
   return null;
 }
