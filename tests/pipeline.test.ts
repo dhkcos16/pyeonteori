@@ -37,13 +37,13 @@ describe('행사·카테고리 파싱', () => {
     expect(mapCategory(undefined, '바프)카라멜치즈팝콘80g')).toBe('snack');
     expect(mapCategory(undefined, '롯데)빼빼로딸기37g')).toBe('snack');
   });
-  it('꿀템 표시가 없으면 자동으로 10개 고름', () => {
-    const rows: RawDeal[] = Array.from({ length: 30 }, (_, i) => ({
-      brand: (['CU', 'SEVEN', 'EMART24'] as const)[i % 3], name: `콜라 ${i} 500ml`, promo: '1+1', price: 1000 + i * 100,
+  it('꿀템 표시가 없으면 자동으로 20개 고름', () => {
+    const rows: RawDeal[] = Array.from({ length: 40 }, (_, i) => ({
+      brand: (['CU', 'SEVEN', 'EMART24', 'GS25'] as const)[i % 4], name: `${['콜라 500ml', '감자칩 60g', '메로나', '참치김밥'][i % 4]} ${i}`, promo: '1+1', price: 1000 + i * 100,
     }));
     const picked = normalizeDeals(rows, '2026-12', '2026-12-01').dataset.items.filter((d) => d.isHoneyPick);
-    expect(picked).toHaveLength(10);
-    expect(Math.max(...['CU', 'SEVEN', 'EMART24'].map((b) => picked.filter((d) => d.brand === b).length))).toBeLessThanOrEqual(4);
+    expect(picked).toHaveLength(20);
+    expect(Math.max(...['CU', 'SEVEN', 'EMART24', 'GS25'].map((b) => picked.filter((d) => d.brand === b).length))).toBeLessThanOrEqual(6);
   });
 });
 
