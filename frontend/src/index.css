@@ -104,6 +104,11 @@
 @layer base {
   * { border-color: var(--color-border); -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: var(--color-card); color: var(--color-foreground); }
+  /* 담기(+)를 빠르게 여러 번 누르면 더블탭 확대가 되어 화면이 옆으로 밀리고 잘렸어요 → 확대·가로 스크롤 막기 */
+  html { touch-action: manipulation; }
+  html, body { overflow-x: hidden; overflow-x: clip; }
+  /* 띄어쓰기 없는 긴 상품명("CJ)비비고육개장500g")도 칸 안에서 줄바꿈 */
+  body { overflow-wrap: anywhere; }
   body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; letter-spacing: -0.01em; }
 }
 
