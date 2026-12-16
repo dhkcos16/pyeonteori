@@ -5,6 +5,7 @@ import { AdBanner } from '../components/AdBanner';
 import { DealCard } from '../components/DealCard';
 import { CATEGORY_ICON, NOTO_VIEWBOX } from '../components/noto-icons';
 import { PromoBanners } from '../components/PromoBanners';
+import { ShareAppCard } from '../components/ShareAppButton';
 import { buildBanners, matchSpot, SPOT_LABEL, todayLocal, type Banner, type Spotlight } from '../lib/banners';
 import { logEvent } from '../lib/toss';
 import { BRAND_ORDER, BRAND_STYLE, CATEGORY_META } from '../lib/brand';
@@ -84,6 +85,7 @@ export function HomeTab({ index, initialBrand = 'ALL', onOpenHoney }: { index: D
   return (
     <section className="space-y-3 animate-fade-up">
       <PromoBanners banners={banners} onSelect={openBanner} />
+      <ShareAppCard dataset={index.dataset} />
       <div className="space-y-2">
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />

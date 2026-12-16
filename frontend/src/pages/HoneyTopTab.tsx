@@ -8,6 +8,7 @@ import { config } from '../lib/config';
 import type { DealIndex } from '../lib/data';
 import { RewardedAd, logEvent, type AdState } from '../lib/toss';
 import { AddButton } from '../components/ActionButtons';
+import { ShareHoneyButton } from '../components/ShareAppButton';
 import { CART } from '../lib/cart-look';
 import { useCartStore } from '../stores/useCartStore';
 import { playSfx } from '../lib/sound';
@@ -66,7 +67,10 @@ export function HoneyTopTab({ index }: { index: DealIndex }) {
       <Card>
         <CardHeader className="flex-row items-center justify-between">
           <CardTitle className="flex items-center gap-1.5"><Flame className="size-4 text-orange-500" />{month}월 1+1 가성비 꿀템 TOP</CardTitle>
-          {locked && <Badge variant="secondary">무료 {visible.length} / {honey.length}</Badge>}
+          <div className="flex shrink-0 items-center gap-1.5">
+            {locked && <Badge variant="secondary">무료 {visible.length} / {honey.length}</Badge>}
+            <ShareHoneyButton dataset={index.dataset} />
+          </div>
         </CardHeader>
         <CardContent className="pt-2">
           <ol>

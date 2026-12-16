@@ -26,6 +26,7 @@ export type MetricEvent =
   | 'cart_add'
   | 'cart_checkout_preview'
   | 'receipt_shared'
+  | 'app_shared'
   | 'honey_unlock'
   | 'search'
   | 'nearby_search'
@@ -87,8 +88,8 @@ export async function copyText(text: string): Promise<boolean> {
 /* ---------------- 공유 ---------------- */
 
 /** 공유 링크로 들어온 사람의 유입 경로를 볼 수 있게 UTM을 붙여요. */
-export function buildShareDeepLink(campaign: string): string {
-  const q = new URLSearchParams({ utm_source: 'toss_share', utm_medium: 'receipt', utm_campaign: campaign });
+export function buildShareDeepLink(campaign: string, medium = 'receipt'): string {
+  const q = new URLSearchParams({ utm_source: 'toss_share', utm_medium: medium, utm_campaign: campaign });
   return `intoss://${APP_NAME}?${q.toString()}`;
 }
 
