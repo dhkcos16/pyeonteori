@@ -124,26 +124,53 @@ export async function shareMessage(
 /* ---------------- 배너 광고 ---------------- */
 
 let adsInitialized = false;
+/** 광고 SDK 초기화가 실패하면(광고 제한·정지 포함) 이번 실행 동안 배너를 더 시도하지 않아요. */
+let bannerBroken = false;
+
+/** 배너가 이 시간 안에 그려지지 않으면 자리를 접어요. */
+export const BANNER_RENDER_TIMEOUT_MS = 8_000;
 
 /**
  * 배너를 target 에 붙여요. ENABLE_IN_APP_ADS=false 이거나 광고 그룹 ID가 없거나
  * 토스 앱 밖이면 아무것도 하지 않고 null 을 돌려줘요.
+ * 광고가 없거나(노출 제한·정지 포함) 실패하면 onNoAd 를, 실제로 그려지면 onRendered 를 불러요.
  */
-export function attachBanner(target: HTMLElement, onNoAd?: () => void): (() => void) | null {
-  if (!config.ENABLE_IN_APP_ADS || !config.BANNER_AD_GROUP_ID) return null;
+export function attachBanner(
+  target: HTMLElement,
+  onNoAd?: () => void,
+  onRendered?: () => void,
+): (() => void) | null {
+  if (!config.ENABLE_IN_APP_ADS || !config.BANNER_AD_GROUP_ID || bannerBroken) return null;
   try {
     if (!TossAds.attachBanner.isSupported()) return null;
     if (!adsInitialized && TossAds.initialize.isSupported()) {
-      TossAds.initialize({});
       adsInitialized = true;
+      TossAds.initialize({
+        callbacks: {
+          onInitializationFailed: () => {
+            bannerBroken = true;
+            onNoAd?.();
+          },
+        },
+      });
     }
     const { destroy } = TossAds.attachBanner(config.BANNER_AD_GROUP_ID, target, {
       theme: 'light',
       tone: 'grey',
       variant: 'card',
-      callbacks: { onNoFill: () => onNoAd?.(), onAdFailedToRender: () => onNoAd?.() },
+      callbacks: {
+        onAdRendered: () => onRendered?.(),
+        onNoFill: () => onNoAd?.(),
+        onAdFailedToRender: () => onNoAd?.(),
+      },
     });
-    return destroy;
+    return () => {
+      try {
+        destroy();
+      } catch {
+        // 이미 정리됐으면 무시
+      }
+    };
   } catch {
     return null;
   }
@@ -168,58 +195,118 @@ function rewardedSupported(): boolean {
   }
 }
 
-type AdState = 'idle' | 'loading' | 'loaded' | 'unavailable';
+export type AdState = 'idle' | 'loading' | 'loaded' | 'unavailable';
+
+/** 광고 불러오기가 이 시간 안에 끝나지 않으면 '없음'으로 보고 무료로 열어요. */
+export const REWARDED_LOAD_TIMEOUT_MS = 10_000;
+/** 보여 달라고 한 뒤 이 시간 안에 광고가 뜨지 않으면 무료로 열어요. */
+export const REWARDED_SHOW_TIMEOUT_MS = 8_000;
+/** 불러오는 중에 버튼을 누르면 이만큼만 기다려요. */
+const TAP_WAIT_MS = 3_000;
 
 /**
  * 보상형 광고를 미리 불러오고, 끝까지 본 경우에만 보상을 줘요.
- * 광고를 불러올 수 없는 환경이면 막히지 않도록 무료로 열어 줘요.
+ * 광고를 불러올 수 없는 환경(토스 앱 밖, 광고 제한·정지, 네트워크 오류, 응답 없음)이면
+ * 막히지 않도록 무료로 열어 줘요.
  */
 export class RewardedAd {
   private state: AdState = 'idle';
   private cleanup: (() => void) | null = null;
+  private loadTimer: ReturnType<typeof setTimeout> | null = null;
+  private listeners = new Set<(s: AdState) => void>();
+
+  /** 화면이 광고 상태(특히 'unavailable')를 따라가도록 구독해요. 해제 함수를 돌려줘요. */
+  subscribe(fn: (s: AdState) => void): () => void {
+    this.listeners.add(fn);
+    fn(this.state);
+    return () => this.listeners.delete(fn);
+  }
+
+  getState(): AdState {
+    return this.state;
+  }
+
+  private setState(s: AdState) {
+    if (this.loadTimer && s !== 'loading') {
+      clearTimeout(this.loadTimer);
+      this.loadTimer = null;
+    }
+    this.state = s;
+    this.listeners.forEach((fn) => fn(s));
+  }
 
   preload() {
     if (this.state === 'loading' || this.state === 'loaded') return;
     if (!rewardedSupported()) {
-      this.state = 'unavailable';
+      this.setState('unavailable');
       return;
     }
-    this.state = 'loading';
+    this.setState('loading');
+    this.loadTimer = setTimeout(() => {
+      if (this.state === 'loading') this.setState('unavailable');
+    }, REWARDED_LOAD_TIMEOUT_MS);
     try {
-      this.cleanup?.();
+      this.disposeLoader();
       this.cleanup = loadFullScreenAd({
         options: { adGroupId: REWARDED_AD_GROUP_ID },
         onEvent: (e) => {
-          if (e.type === 'loaded') this.state = 'loaded';
+          if (e.type === 'loaded') this.setState('loaded');
         },
         onError: () => {
-          this.state = 'unavailable';
+          this.setState('unavailable');
         },
       });
     } catch {
-      this.state = 'unavailable';
+      this.setState('unavailable');
     }
   }
 
+  /** 불러오는 중이면 잠깐(최대 3초) 기다려요. */
+  private waitForLoad(): Promise<void> {
+    if (this.state !== 'loading') return Promise.resolve();
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => {
+        off();
+        resolve();
+      }, TAP_WAIT_MS);
+      const off = this.subscribe((s) => {
+        if (s === 'loading') return;
+        clearTimeout(timer);
+        queueMicrotask(off);
+        resolve();
+      });
+    });
+  }
+
   /** @returns 'rewarded' 끝까지 봄, 'free' 광고를 못 띄워 무료로 열림, 'skipped' 중간에 닫음 */
-  show(): Promise<'rewarded' | 'free' | 'skipped'> {
-    if (this.state !== 'loaded') return Promise.resolve('free');
+  async show(): Promise<'rewarded' | 'free' | 'skipped'> {
+    await this.waitForLoad();
+    if (this.state !== 'loaded') return 'free';
     return new Promise((resolve) => {
       let earned = false;
       let settled = false;
       const resumeAudio = pauseAppAudio();
+      // 광고가 끝내 뜨지 않으면(응답 없음) 사용자가 멈춘 화면에 갇히지 않게 무료로 열어요.
+      let showTimer: ReturnType<typeof setTimeout> | null = setTimeout(() => done('free'), REWARDED_SHOW_TIMEOUT_MS);
+      const stopShowTimer = () => {
+        if (showTimer) clearTimeout(showTimer);
+        showTimer = null;
+      };
       const done = (r: 'rewarded' | 'free' | 'skipped') => {
         if (settled) return;
         settled = true;
+        stopShowTimer();
         resumeAudio();
-        this.state = 'idle';
+        // 실패했으면 다시 불러도 같은 결과일 가능성이 커서 'unavailable' 로 둬요.
+        this.setState(r === 'free' ? 'unavailable' : 'idle');
         resolve(r);
-        this.preload();
+        if (r !== 'free') this.preload();
       };
       try {
         showFullScreenAd({
           options: { adGroupId: REWARDED_AD_GROUP_ID },
           onEvent: (e) => {
+            if (e.type === 'show' || e.type === 'impression') stopShowTimer();
             if (e.type === 'userEarnedReward') {
               earned = true;
               done('rewarded');
@@ -235,13 +322,20 @@ export class RewardedAd {
     });
   }
 
-  dispose() {
+  private disposeLoader() {
     try {
       this.cleanup?.();
     } catch {
       // 무시
     }
     this.cleanup = null;
+  }
+
+  dispose() {
+    this.disposeLoader();
+    if (this.loadTimer) clearTimeout(this.loadTimer);
+    this.loadTimer = null;
+    this.listeners.clear();
   }
 }
 

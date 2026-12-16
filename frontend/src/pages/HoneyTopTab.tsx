@@ -6,7 +6,7 @@ import { toast } from '../components/Toast';
 import { BRAND_STYLE } from '../lib/brand';
 import { config } from '../lib/config';
 import type { DealIndex } from '../lib/data';
-import { RewardedAd, logEvent } from '../lib/toss';
+import { RewardedAd, logEvent, type AdState } from '../lib/toss';
 import { AddButton } from '../components/ActionButtons';
 import { ShareHoneyButton } from '../components/ShareAppButton';
 import { CART } from '../lib/cart-look';
@@ -33,16 +33,23 @@ export function HoneyTopTab({ index }: { index: DealIndex }) {
         .sort((a, b) => calcSets(b.originalPrice, b.promo, 1).promoSaving - calcSets(a.originalPrice, a.promo, 1).promoSaving),
     [index],
   );
-  const locked = config.ENABLE_IN_APP_ADS && !unlocked;
+  // 광고를 쓸 수 없으면(제한·정지·오류) 잠그지 않고 처음부터 다 보여줘요.
+  const [adState, setAdState] = useState<AdState>('idle');
+  const locked = config.ENABLE_IN_APP_ADS && !unlocked && adState !== 'unavailable';
   const visible = locked ? honey.slice(0, config.HONEY_FREE_COUNT) : honey;
 
   const addOne = (id: string) => { add(id, 1); playSfx('add'); logEvent('cart_add', { id, from: 'honey' }); toast(CART.added); };
   const ad = useRef<RewardedAd | null>(null);
   useEffect(() => {
     if (!config.ENABLE_IN_APP_ADS) return;
-    ad.current = new RewardedAd();
-    ad.current.preload();
-    return () => ad.current?.dispose();
+    const rewarded = new RewardedAd();
+    ad.current = rewarded;
+    const off = rewarded.subscribe(setAdState);
+    rewarded.preload();
+    return () => {
+      off();
+      rewarded.dispose();
+    };
   }, []);
   const [busy, setBusy] = useState(false);
   const unlock = async () => {
