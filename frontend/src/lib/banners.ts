@@ -59,10 +59,16 @@ const firstNames = (items: DealItem[]) => {
 
 /**
  * 이번 달 데이터로 홈 배너를 만들어요. 데이터에 없는 배너는 건너뛰어요.
- * 1) 오늘 시작(없으면 최근 7일 새 행사) 2) 콜라보 3) 편의점별 가격 차이 4) 반값 1+1 5) 꿀템 TOP
+ * 1) 오늘의 꿀템(매일 바뀜) 2) 오늘 시작(없으면 최근 7일 새 행사) 3) 콜라보 4) 편의점별 가격 차이 5) 반값 1+1
  */
 export function buildBanners(items: DealItem[], compareGroups: DealItem[][], today: string): Banner[] {
   const out: Banner[] = [];
+
+  // 매일 바뀌는 오늘의 꿀템을 맨 앞에: 들어올 때마다 새 소식이 먼저 보이게
+  const honey = items.filter((d) => d.promo === '1+1' && d.isHoneyPick);
+  if (honey.length) {
+    out.push({ id: 'honey', eyebrow: 'TODAY · 오늘의 꿀템', title: `오늘의 꿀템 ${honey.length}`, desc: '매일 자정 새로 골라요 · 어제와 다른 상품', cta: '꿀템 순위 보기', icon: 'honey', tone: 'emerald', action: { kind: 'tab', tab: 'honey' } });
+  }
 
   const todays = items.filter((d) => d.startDate === today);
   const fresh = items.filter((d) => isFresh(d, today));
@@ -86,11 +92,6 @@ export function buildBanners(items: DealItem[], compareGroups: DealItem[][], tod
   const halves = items.filter((d) => d.promo === '1+1');
   if (halves.length) {
     out.push({ id: 'half', eyebrow: '1+1 · 반값', title: `반값 1+1 ${halves.length}개`, desc: '개당 가격이 정상가의 절반이에요', cta: '1+1만 보기', icon: 'half', tone: 'amber', action: { kind: 'promo', promo: '1+1' } });
-  }
-
-  const honey = items.filter((d) => d.promo === '1+1' && d.isHoneyPick);
-  if (honey.length) {
-    out.push({ id: 'honey', eyebrow: 'BEST · 이달의 꿀템', title: `가성비 꿀템 TOP ${honey.length}`, desc: '한 세트에 가장 많이 아끼는 순서예요', cta: '꿀템 순위 보기', icon: 'honey', tone: 'emerald', action: { kind: 'tab', tab: 'honey' } });
   }
 
   return out.slice(0, 5);
