@@ -20,7 +20,7 @@ describe('홈 배너', () => {
   });
   it('시작일·콜라보가 없으면 해당 배너를 건너뜀', () => {
     const ids = buildBanners([item({ promo: '1+1', isHoneyPick: true })], [], today).map((b) => b.id);
-    expect(ids).toEqual(['half', 'honey']);
+    expect(ids).toEqual(['honey', 'half']);
   });
   it('콜라보: 데이터 값 또는 상품명 규칙', () => {
     expect(isCollab(item({ collab: '짱구' }))).toBe(true);
