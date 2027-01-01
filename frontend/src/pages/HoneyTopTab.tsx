@@ -13,7 +13,8 @@ import { CART } from '../lib/cart-look';
 import { useCartStore } from '../stores/useCartStore';
 import { playSfx } from '../lib/sound';
 import { ProductArt } from '../components/ProductArt';
-import { Flame, Gift, Trophy } from 'lucide-react';
+import { Flame, Gift, RefreshCw, Trophy } from 'lucide-react';
+import { msUntilKstMidnight } from '@shared/utils/daily-honey';
 import { cn } from '../lib/utils';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
@@ -21,18 +22,20 @@ import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 
 export function HoneyTopTab({ index }: { index: DealIndex }) {
   const add = useCartStore((s) => s.add);
-  const [unlocked, setUnlocked] = useState(false);
+  const day = index.honeyDay;
+  // 오늘 한 번 광고로 열면, 오늘 안에는 다시 들어와도 열려 있어요(내일은 새 꿀템이라 다시 잠겨요)
+  const [unlocked, setUnlocked] = useState(() => readUnlockedDay() === day);
+  useEffect(() => setUnlocked(readUnlockedDay() === day), [day]);
   const [showAll, setShowAll] = useState(false);
-  const month = Number(index.dataset.month.slice(5));
+  const [, d1, d2] = day.split('-').map(Number);
+  const left = useCountdown();
 
-  // 가성비 TOP: 1+1 꿀템 우선, 한 세트당 아끼는 금액(=정상가 1개) 큰 순
+  // 오늘의 꿀템 20: 날짜마다 바뀌어요. 한 세트당 아끼는 금액(=정상가 1개) 큰 순
   const honey = useMemo(
-    () =>
-      index.dataset.items
-        .filter((d) => d.promo === '1+1' && d.isHoneyPick)
-        .sort((a, b) => calcSets(b.originalPrice, b.promo, 1).promoSaving - calcSets(a.originalPrice, a.promo, 1).promoSaving),
+    () => [...index.honey].sort((a, b) => calcSets(b.originalPrice, b.promo, 1).promoSaving - calcSets(a.originalPrice, a.promo, 1).promoSaving),
     [index],
   );
+  useEffect(() => { logEvent('honey_view', { day }); }, [day]);
   // 광고를 쓸 수 없으면(제한·정지·오류) 잠그지 않고 처음부터 다 보여줘요.
   const [adState, setAdState] = useState<AdState>('idle');
   const locked = config.ENABLE_IN_APP_ADS && !unlocked && adState !== 'unavailable';
@@ -58,7 +61,8 @@ export function HoneyTopTab({ index }: { index: DealIndex }) {
     setBusy(false);
     if (r === 'skipped') { toast('광고를 끝까지 보면 열려요'); return; }
     setUnlocked(true);
-    logEvent('honey_unlock', { via: r });
+    saveUnlockedDay(day);
+    logEvent('honey_unlock', { via: r, day });
   };
 
   return (
@@ -66,7 +70,13 @@ export function HoneyTopTab({ index }: { index: DealIndex }) {
 
       <Card>
         <CardHeader className="flex-row items-center justify-between">
-          <CardTitle className="flex items-center gap-1.5"><Flame className="size-4 text-orange-500" />{month}월 1+1 가성비 꿀템 TOP</CardTitle>
+          <div className="min-w-0">
+            <CardTitle className="flex items-center gap-1.5"><Flame className="size-4 text-orange-500" />오늘의 1+1 꿀템 {honey.length}</CardTitle>
+            <p className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
+              <RefreshCw className="size-3 shrink-0" aria-hidden />
+              <span>{d1}월 {d2}일 · 내일 새 꿀템까지 <span className="font-semibold text-sale tabular-nums">{left}</span></span>
+            </p>
+          </div>
           <div className="flex shrink-0 items-center gap-1.5">
             {locked && <Badge variant="secondary">무료 {visible.length} / {honey.length}</Badge>}
             <ShareHoneyButton dataset={index.dataset} />
@@ -116,7 +126,7 @@ export function HoneyTopTab({ index }: { index: DealIndex }) {
                 </span>
                 <span className="rounded-md bg-white/25 px-1.5 py-0.5 text-[10px] font-bold">광고</span>
               </button>
-              <p className="mt-1.5 text-center text-[11px] text-muted-foreground">짧은 광고를 끝까지 보면 이번 달 꿀템이 모두 열려요</p>
+              <p className="mt-1.5 text-center text-[11px] text-muted-foreground">짧은 광고를 끝까지 보면 오늘의 꿀템이 모두 열려요</p>
             </div>
           )}
         </CardContent>
@@ -175,4 +185,24 @@ export function HoneyTopTab({ index }: { index: DealIndex }) {
       )}
     </section>
   );
+}
+
+const UNLOCK_KEY = 'pyeonteori-honey-unlocked';
+function readUnlockedDay(): string | null {
+  try { return localStorage.getItem(UNLOCK_KEY); } catch { return null; }
+}
+function saveUnlockedDay(day: string) {
+  try { localStorage.setItem(UNLOCK_KEY, day); } catch { /* 저장 불가 환경 */ }
+}
+
+/** 다음 꿀템 교체(한국 자정)까지 "3시간 12분" — 1분마다 갱신 */
+function useCountdown(): string {
+  const [ms, setMs] = useState(() => msUntilKstMidnight());
+  useEffect(() => {
+    const t = setInterval(() => setMs(msUntilKstMidnight()), 30_000);
+    return () => clearInterval(t);
+  }, []);
+  const m = Math.max(1, Math.ceil(ms / 60_000));
+  const h = Math.floor(m / 60);
+  return h > 0 ? `${h}시간 ${m % 60}분` : `${m}분`;
 }

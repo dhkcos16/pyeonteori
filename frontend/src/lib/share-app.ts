@@ -10,7 +10,7 @@ export function buildAppShareText(dataset: DealDataset, from: ShareFrom, link: s
   const n = dataset.items.length.toLocaleString('ko-KR');
   const head =
     from === 'honey'
-      ? `[편털이] ${m}월 편의점 1+1 꿀템 TOP 20 골라 놨어요 🍯`
+      ? `[편털이] 오늘의 편의점 1+1 꿀템 20개 골라 놨어요 🍯 (매일 바뀌어요)`
       : `[편털이] ${m}월 편의점 1+1·2+1 행사 ${n}개, 한 번에 비교해요 🛒`;
   return `${head}\nCU·GS25·세븐일레븐·이마트24 개당 최저가를 바로 볼 수 있어요.\n👉 ${link}`;
 }

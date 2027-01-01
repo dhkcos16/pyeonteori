@@ -28,6 +28,7 @@ export type MetricEvent =
   | 'receipt_shared'
   | 'app_shared'
   | 'honey_unlock'
+  | 'honey_view'
   | 'search'
   | 'nearby_search'
   | 'nearby_denied'
